@@ -28,7 +28,7 @@
   justify-content: center;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.16; /* Clean, seamless devotional watermark without square box artifacts */
+  opacity: 0.18; /* Clean, seamless devotional watermark without square box artifacts */
   transition: opacity 0.3s ease;
 }
 
