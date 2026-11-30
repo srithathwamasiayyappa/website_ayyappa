@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as L from 'lucide-react';
 import { useLanguage } from './LanguageContext';
+import { SUBCATEGORY_TYPES } from './subcategoryTypesData';
 import './poojaListing.css';
 import './devotionalCleanList.css';
 
@@ -910,59 +911,73 @@ export default function PoojaListingPage({ category: categoryProp }) {
 
             {/* Clean Devotional Subcategories Listing - 4 Cards per Row */}
             <div className="sa-subcat-grid sa-pooja-clean-list">
-              {filteredList.map((item) => (
-                <Link
-                  key={item.id}
-                  to={`/subcategory-detail?id=${item.id}&god=${item.deityId}&category=${activeCategory}`}
-                  className="sa-subcat-card sa-pooja-list-item"
-                >
-                  {/* Top Image Banner with Deity and Category Badges */}
-                  <div className="sa-subcat-card-media">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      loading="lazy"
-                      className="sa-subcat-card-img"
-                      onError={(e) => { e.target.src = '/images/hero-deity.jpg'; }}
-                    />
-                    <div className="sa-subcat-card-gradient" />
+              {filteredList.map((item) => {
+                const typesData = SUBCATEGORY_TYPES[item.id];
+                const hasTypes = Boolean(typesData && typesData.types && typesData.types.length > 0);
+                const targetUrl = hasTypes
+                  ? `/subcategory-types?subcat=${item.id}&category=${activeCategory}&god=${item.deityId}`
+                  : `/subcategory-detail?id=${item.id}&god=${item.deityId}&category=${activeCategory}`;
 
-                    {/* Deity Pill */}
-                    {item.deityName && (
-                      <span className="sa-subcat-deity-pill">
-                        <span className="sa-subcat-deity-dot">🕉️</span>
-                        <span>{item.deityName}</span>
-                      </span>
-                    )}
+                return (
+                  <Link
+                    key={item.id}
+                    to={targetUrl}
+                    className="sa-subcat-card sa-pooja-list-item"
+                  >
+                    {/* Top Image Banner with Deity and Category Badges */}
+                    <div className="sa-subcat-card-media">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        loading="lazy"
+                        className="sa-subcat-card-img"
+                        onError={(e) => { e.target.src = '/images/hero-deity.jpg'; }}
+                      />
+                      <div className="sa-subcat-card-gradient" />
 
-                    {/* Category/Level Badge */}
-                    {item.badge && (
-                      <span className={`sa-subcat-badge ${item.badgeClass || ''}`}>
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
+                      {/* Deity Pill */}
+                      {item.deityName && (
+                        <span className="sa-subcat-deity-pill">
+                          <span className="sa-subcat-deity-dot">🕉️</span>
+                          <span>{item.deityName}</span>
+                        </span>
+                      )}
 
-                  {/* Card Content: Title, Description & Footer */}
-                  <div className="sa-subcat-card-content">
-                    <h3 className="sa-subcat-card-title">{item.title}</h3>
-                    <p className="sa-subcat-card-desc">{item.desc}</p>
-
-                    {/* Card Footer: Duration & View Details CTA */}
-                    <div className="sa-subcat-card-footer">
-                      <div className="sa-subcat-card-time">
-                        <Icon name="Clock" size={13} className="sa-subcat-time-icon" />
-                        <span>{item.duration}</span>
-                      </div>
-
-                      <span className="sa-subcat-card-cta">
-                        <span>View Details</span>
-                        <Icon name="ArrowRight" size={13} />
-                      </span>
+                      {/* Category/Level Badge or Types Available Pill */}
+                      {hasTypes ? (
+                        <span className="sa-subcat-badge badge-festival">
+                          {typesData.types.length} Types
+                        </span>
+                      ) : (
+                        item.badge && (
+                          <span className={`sa-subcat-badge ${item.badgeClass || ''}`}>
+                            {item.badge}
+                          </span>
+                        )
+                      )}
                     </div>
-                  </div>
-                </Link>
-              ))}
+
+                    {/* Card Content: Title, Description & Footer */}
+                    <div className="sa-subcat-card-content">
+                      <h3 className="sa-subcat-card-title">{item.title}</h3>
+                      <p className="sa-subcat-card-desc">{item.desc}</p>
+
+                      {/* Card Footer: Duration & View Details / View Types CTA */}
+                      <div className="sa-subcat-card-footer">
+                        <div className="sa-subcat-card-time">
+                          <Icon name="Clock" size={13} className="sa-subcat-time-icon" />
+                          <span>{item.duration}</span>
+                        </div>
+
+                        <span className="sa-subcat-card-cta">
+                          <span>{hasTypes ? 'View Types' : 'View Details'}</span>
+                          <Icon name="ArrowRight" size={13} />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
 
               {filteredList.length === 0 && (
                 <div className="sa-pooja-empty-filter">

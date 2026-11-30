@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import * as L from 'lucide-react';
 import { useLanguage } from './LanguageContext';
+import { SUBCATEGORY_TYPES } from './subcategoryTypesData';
 import './devotionalCleanList.css';
 import './subcategoryDetail.css';
 
@@ -392,23 +393,58 @@ export default function SubcategoryDetailPage({ defaultCategory = 'pooja' }) {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Extract ID and God from URL query
+  // Extract ID, ParentID and God from URL query
   const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
   const subcategoryId = searchParams.get('id') || 'ayyappa-pooja';
+  const parentId = searchParams.get('parentId');
   const godParam = searchParams.get('god');
 
-  // Load subcategory data from catalog or find best match
+  // Load subcategory data from catalog or find best match (supports both subcategories and subcategory types)
   const data = useMemo(() => {
+    // 1. Direct hit in SUBCATEGORY_DETAILS
     if (SUBCATEGORY_DETAILS[subcategoryId]) {
       return SUBCATEGORY_DETAILS[subcategoryId];
     }
-    // Match by deity
+
+    // 2. Check if subcategoryId is a type under SUBCATEGORY_TYPES
+    let foundType = null;
+    let foundParentKey = parentId;
+    if (foundParentKey && SUBCATEGORY_TYPES[foundParentKey]) {
+      foundType = SUBCATEGORY_TYPES[foundParentKey].types.find((t) => t.id === subcategoryId);
+    }
+    if (!foundType) {
+      for (const [pKey, pVal] of Object.entries(SUBCATEGORY_TYPES)) {
+        const t = pVal.types.find((item) => item.id === subcategoryId);
+        if (t) {
+          foundType = t;
+          foundParentKey = pKey;
+          break;
+        }
+      }
+    }
+
+    if (foundType && foundParentKey) {
+      const baseParent = SUBCATEGORY_DETAILS[foundParentKey] || SUBCATEGORY_DETAILS['ayyappa-pooja'];
+      return {
+        ...baseParent,
+        id: foundType.id,
+        title: foundType.title,
+        titleTelugu: foundType.teluguTitle || baseParent.titleTelugu,
+        subtitle: foundType.desc || baseParent.subtitle,
+        duration: foundType.duration || baseParent.duration,
+        badge: foundType.badge || baseParent.badge,
+        badgeClass: foundType.badgeClass || baseParent.badgeClass,
+        heroImage: foundType.image || baseParent.heroImage,
+      };
+    }
+
+    // 3. Match by deity
     if (godParam) {
       const match = Object.values(SUBCATEGORY_DETAILS).find((item) => item.deityId === godParam);
       if (match) return match;
     }
     return SUBCATEGORY_DETAILS['ayyappa-pooja'];
-  }, [subcategoryId, godParam]);
+  }, [subcategoryId, parentId, godParam]);
 
   const [activeTab, setActiveTab] = useState('overview');
   const [isPlaying, setIsPlaying] = useState(false);

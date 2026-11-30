@@ -8,6 +8,7 @@ import CategoriesPage from './CategoriesPage';
 import TemplesPage from './TemplesPage';
 import DonationsPage from './DonationsPage';
 import PoojaListingPage from './PoojaListingPage';
+import SubcategoryTypesPage from './SubcategoryTypesPage';
 import SubcategoryDetailPage from './SubcategoryDetailPage';
 import LiveStreamsPage from './LiveStreamsPage';
 import NotificationsPage from './NotificationsPage';
@@ -699,6 +700,7 @@ function App() {
       {path === '/home' && <HomePage />}
       {path === '/categories' && <CategoriesPage />}
       {path === '/subcategories' && <PoojaListingPage />}
+      {path === '/subcategory-types' && <SubcategoryTypesPage />}
       {path === '/subcategory-detail' && <SubcategoryDetailPage />}
       {path === '/pooja-detail' && <SubcategoryDetailPage defaultCategory="pooja" />}
       {path === '/stotras' && <PoojaListingPage category="stotras" />}
