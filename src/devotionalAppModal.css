@@ -1,0 +1,313 @@
+/* =========================================================
+   SARANAM AYYAPPA — INDUSTRY LEVEL DEVOTIONAL APP DOWNLOAD MODAL
+   ========================================================= */
+
+.sa-app-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 28, 20, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 16px;
+  animation: saFadeIn 0.22s ease-out forwards;
+}
+
+.sa-app-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  background: linear-gradient(180deg, #ffffff 0%, #fdfbf7 100%);
+  border: 1.8px solid #ecd8af;
+  border-radius: 26px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35), 0 4px 18px rgba(180, 130, 40, 0.15);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: saModalScale 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes saFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes saModalScale {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Close Button */
+.sa-app-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(220, 195, 150, 0.8);
+  background: rgba(255, 255, 255, 0.95);
+  color: #123d30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.sa-app-modal-close:hover {
+  background: #123d30;
+  color: #ffffff;
+  border-color: #123d30;
+  transform: rotate(90deg);
+}
+
+/* Modal Hero Header */
+.sa-app-modal-hero {
+  position: relative;
+  background: linear-gradient(135deg, #103828 0%, #062215 100%);
+  padding: 24px 24px 20px;
+  color: #ffffff;
+  border-bottom: 2px solid #d4ae60;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.sa-app-modal-hero::after {
+  content: '';
+  position: absolute;
+  right: -20px;
+  bottom: -20px;
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle, rgba(212, 174, 96, 0.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.sa-app-modal-thumb-wrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid #ecd8af;
+  box-shadow: 0 0 14px rgba(212, 174, 96, 0.4);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #032111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sa-app-modal-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sa-app-modal-hero-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sa-app-modal-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #faecc5;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.sa-app-modal-title {
+  font-family: 'Raleway', sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+  margin: 0 0 4px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.sa-app-modal-deity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e5b955;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(229, 185, 85, 0.35);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* Modal Body */
+.sa-app-modal-body {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sa-app-modal-lead {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #3b5043;
+  margin: 0;
+}
+
+.sa-app-modal-lead strong {
+  color: #123d30;
+}
+
+/* Features Grid */
+.sa-app-modal-features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  background: #f7f3e8;
+  border: 1px solid #ebd9ba;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.sa-app-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #173d32;
+}
+
+.sa-app-feature-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* Store Buttons Group */
+.sa-app-modal-store-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.sa-app-store-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #0b2216;
+  color: #ffffff;
+  border: 1.5px solid #dfcba1;
+  border-radius: 12px;
+  padding: 10px 14px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  box-shadow: 0 4px 14px rgba(11, 34, 22, 0.2);
+}
+
+.sa-app-store-btn:hover {
+  background: #17402d;
+  border-color: #f7ca55;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(11, 34, 22, 0.35);
+}
+
+.sa-app-store-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.sa-app-store-text small {
+  font-family: 'Poppins', sans-serif;
+  font-size: 9.5px;
+  color: #e0d5be;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sa-app-store-text strong {
+  font-family: 'Raleway', sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Secondary Action: Continue Browsing */
+.sa-app-modal-secondary {
+  text-align: center;
+  margin-top: -4px;
+}
+
+.sa-app-modal-dismiss-btn {
+  background: transparent;
+  border: none;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #728277;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: color 0.2s ease;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sa-app-modal-dismiss-btn:hover {
+  color: #123d30;
+}
+
+@media (max-width: 520px) {
+  .sa-app-modal-card {
+    border-radius: 20px;
+  }
+  .sa-app-modal-hero {
+    padding: 18px 18px 16px;
+    gap: 12px;
+  }
+  .sa-app-modal-thumb-wrap {
+    width: 52px;
+    height: 52px;
+  }
+  .sa-app-modal-title {
+    font-size: 17px;
+  }
+  .sa-app-modal-features {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .sa-app-modal-store-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sa-app-store-btn {
+    width: 100%;
+  }
+}

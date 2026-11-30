@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import * as L from 'lucide-react';
 import { useLanguage } from './LanguageContext';
 import { SUBCATEGORY_TYPES } from './subcategoryTypesData';
+import DevotionalAppDownloadModal from './DevotionalAppDownloadModal';
 import './poojaListing.css';
 import './devotionalCleanList.css';
 
@@ -734,6 +735,7 @@ export default function PoojaListingPage({ category: categoryProp }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
   const [sort, setSort] = useState('Popular');
+  const [activeModalItem, setActiveModalItem] = useState(null);
 
   // Filtering & Sorting (STRICTLY FILTERED BASED ON SELECTED GOD)
   const filteredList = useMemo(() => {
@@ -922,6 +924,12 @@ export default function PoojaListingPage({ category: categoryProp }) {
                   <Link
                     key={item.id}
                     to={targetUrl}
+                    onClick={(e) => {
+                      if (!hasTypes) {
+                        e.preventDefault();
+                        setActiveModalItem(item);
+                      }
+                    }}
                     className="sa-subcat-card sa-pooja-list-item"
                   >
                     {/* Top Image Banner with Deity and Category Badges */}
@@ -997,6 +1005,13 @@ export default function PoojaListingPage({ category: categoryProp }) {
           </div>
         </section>
       </div>
+
+      {/* Dynamic Industry-Level App Download Modal */}
+      <DevotionalAppDownloadModal
+        isOpen={Boolean(activeModalItem)}
+        onClose={() => setActiveModalItem(null)}
+        item={activeModalItem}
+      />
     </main>
   );
 }

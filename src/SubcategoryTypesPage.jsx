@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import * as L from 'lucide-react';
 import { useLanguage } from './LanguageContext';
 import { SUBCATEGORY_TYPES } from './subcategoryTypesData';
+import DevotionalAppDownloadModal from './DevotionalAppDownloadModal';
 import './poojaListing.css';
 import './devotionalCleanList.css';
 
@@ -26,6 +27,7 @@ export default function SubcategoryTypesPage() {
 
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
+  const [activeModalType, setActiveModalType] = useState(null);
 
   // Filter types based on search
   const filteredTypes = useMemo(() => {
@@ -164,6 +166,13 @@ export default function SubcategoryTypesPage() {
                 <Link
                   key={type.id}
                   to={`/subcategory-detail?id=${type.id}&parentId=${subcatId}&god=${typeConfig.deityId}&category=${typeConfig.category}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setActiveModalType({
+                      ...type,
+                      deityName: typeConfig.deityName,
+                    });
+                  }}
                   className="sa-subcat-card sa-pooja-list-item"
                 >
                   {/* Top Image Banner with Deity and Category Badges */}
@@ -234,6 +243,13 @@ export default function SubcategoryTypesPage() {
           </div>
         </section>
       </div>
+
+      {/* Dynamic Industry-Level App Download Modal */}
+      <DevotionalAppDownloadModal
+        isOpen={Boolean(activeModalType)}
+        onClose={() => setActiveModalType(null)}
+        item={activeModalType}
+      />
     </main>
   );
 }
