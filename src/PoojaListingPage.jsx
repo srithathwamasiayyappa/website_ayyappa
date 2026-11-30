@@ -825,50 +825,6 @@ export default function PoojaListingPage({ category: categoryProp }) {
           </div>
         </header>
 
-        {/* ── STEP 2 & 3: SELECT GOD / DEITY FILTER BAR ── */}
-        <div className="sa-pooja-god-bar" role="region" aria-label="Select God to Filter Subcategories">
-          <div className="sa-pooja-god-bar-header">
-            <div className="god-prompt-title">
-              <span className="god-sparkle">✨</span>
-              <strong>{t('filterByGod', 'Which God do you want to select?')}</strong>
-              {selectedGod !== 'all' && (
-                <span className="god-active-tag">
-                  Showing subcategories for: <strong>{currentLanguage === 'te' ? currentGodObj?.te : currentGodObj?.name}</strong>
-                </span>
-              )}
-            </div>
-
-            {selectedGod !== 'all' && (
-              <button
-                type="button"
-                className="god-reset-btn"
-                onClick={() => handleSelectGod('all')}
-              >
-                Reset to All Gods
-              </button>
-            )}
-          </div>
-
-          <div className="sa-pooja-god-chips">
-            {DEITIES.map((deity) => {
-              const isSelected = selectedGod === deity.id;
-              const deityLabel = currentLanguage === 'te' ? deity.te : deity.name;
-              return (
-                <button
-                  key={deity.id}
-                  type="button"
-                  onClick={() => handleSelectGod(deity.id)}
-                  className={`sa-pooja-god-chip ${isSelected ? 'active' : ''}`}
-                >
-                  <span className="deity-emblem">{deity.emblem}</span>
-                  <span className="deity-name">{deityLabel}</span>
-                  {isSelected && <span className="deity-check">✓</span>}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Main Card Frame with Controls, Informational Strip & Devotional Clean List */}
         <section className="sa-pooja-card-frame">
           <div className="sa-pooja-inner-board">
