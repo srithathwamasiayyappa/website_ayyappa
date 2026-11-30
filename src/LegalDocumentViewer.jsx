@@ -391,17 +391,25 @@ export default function LegalDocumentViewer({ activeKey = 'terms_conditions' }) 
     return tableOfContents.filter(item => item.label.toLowerCase().includes(q));
   }, [tableOfContents, searchTerm]);
 
+  const isClickScrollingRef = useRef(false);
+
   // Smooth scroll to section
   const handleScrollTo = (e, id) => {
     if (e && e.preventDefault) e.preventDefault();
     const el = document.getElementById(id);
     if (el) {
+      isClickScrollingRef.current = true;
+      setActiveSectionId(id);
+      setMobileTocOpen(false);
+
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       try {
         window.history.pushState(null, '', `#${id}`);
       } catch (_) {}
-      setActiveSectionId(id);
-      setMobileTocOpen(false);
+
+      setTimeout(() => {
+        isClickScrollingRef.current = false;
+      }, 850);
     }
   };
 
@@ -419,24 +427,34 @@ export default function LegalDocumentViewer({ activeKey = 'terms_conditions' }) 
     }
   }, [loading]);
 
-  // Window ScrollSpy
+  // Window ScrollSpy (Passive, throttled with requestAnimationFrame)
   useEffect(() => {
     if (!tableOfContents.length) return;
 
-    const handleScroll = () => {
-      const currentScroll = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
-      const scrollPos = currentScroll + 140;
+    let ticking = false;
 
-      for (let i = tableOfContents.length - 1; i >= 0; i--) {
-        const item = tableOfContents[i];
-        const el = document.getElementById(item.id);
-        if (el) {
-          const elTop = el.getBoundingClientRect().top + currentScroll;
-          if (scrollPos >= elTop) {
-            setActiveSectionId(item.id);
-            break;
+    const handleScroll = () => {
+      if (isClickScrollingRef.current) return;
+
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const currentScroll = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+          const scrollPos = currentScroll + 140;
+
+          for (let i = tableOfContents.length - 1; i >= 0; i--) {
+            const item = tableOfContents[i];
+            const el = document.getElementById(item.id);
+            if (el) {
+              const elTop = el.getBoundingClientRect().top + currentScroll;
+              if (scrollPos >= elTop) {
+                setActiveSectionId(item.id);
+                break;
+              }
+            }
           }
-        }
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
@@ -445,12 +463,24 @@ export default function LegalDocumentViewer({ activeKey = 'terms_conditions' }) 
     return () => window.removeEventListener('scroll', handleScroll);
   }, [tableOfContents]);
 
-  // Keep active TOC link centered in sidebar list
+  // Keep active TOC link visible within the sidebar list container ONLY (never touch window)
   useEffect(() => {
     if (!activeSectionId || !tocListRef.current) return;
-    const activeItem = tocListRef.current.querySelector(`[data-toc-id="${activeSectionId}"]`);
+    const container = tocListRef.current;
+    const activeItem = container.querySelector(`[data-toc-id="${activeSectionId}"]`);
     if (activeItem) {
-      activeItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const itemTop = activeItem.offsetTop;
+      const itemHeight = activeItem.offsetHeight;
+      const containerHeight = container.clientHeight;
+      const containerScroll = container.scrollTop;
+
+      // Only scroll the inner sidebar container, never the main window
+      if (itemTop < containerScroll || itemTop + itemHeight > containerScroll + containerHeight) {
+        container.scrollTo({
+          top: Math.max(0, itemTop - containerHeight / 2 + itemHeight / 2),
+          behavior: 'smooth'
+        });
+      }
     }
   }, [activeSectionId]);
 
