@@ -4,7 +4,7 @@ import { API_BASE_URL } from './apiConfig';
 import { useLanguage } from './LanguageContext';
 import './panchangamPage.css';
 
-const AVAILABLE_CITIES = [
+const DEFAULT_CITIES = [
   { name: 'Hyderabad', label: 'Hyderabad' },
   { name: 'Vijayawada', label: 'Vijayawada' },
   { name: 'Visakhapatnam', label: 'Visakhapatnam' },
@@ -18,7 +18,28 @@ export default function PanchangamPage({ notify, language: propLang }) {
   const { currentLanguage, t } = useLanguage();
   const effectiveLang = propLang || currentLanguage;
   const [selectedDate, setSelectedDate] = useState(() => new Date());
-  const [selectedCity, setSelectedCity] = useState('Hyderabad');
+  
+  // Stored or detected user location coordinates
+  const [userCoords, setUserCoords] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sa-user-location'));
+      return saved && saved.lat && saved.lng ? saved : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [selectedCity, setSelectedCity] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sa-user-location'));
+      return saved && saved.name ? saved.name : 'Hyderabad';
+    } catch {
+      return 'Hyderabad';
+    }
+  });
+
+  const [isDetectingLocation, setIsDetectingLocation] = useState(false);
+  const [locationDenied, setLocationDenied] = useState(false);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -28,15 +49,91 @@ export default function PanchangamPage({ notify, language: propLang }) {
     return ['te', 'kn', 'en', 'ta', 'hi'].includes(effectiveLang) ? effectiveLang : 'en';
   }, [effectiveLang]);
 
-  // Strictly dynamic API fetch from DB via /panchangam/day - ZERO mock or fallback data
-  const loadPanchangam = useCallback(async (targetDate, cityName, lang) => {
+  // Request user's exact physical location via browser Geolocation API
+  const detectExactLocation = useCallback((isManualClick = false) => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      if (isManualClick && notify) notify('Geolocation is not supported by your browser.');
+      return;
+    }
+
+    setIsDetectingLocation(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        let detectedCity = 'My Location';
+
+        // 1. Reverse-geocode via BigDataCloud client API
+        try {
+          const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);
+          if (res.ok) {
+            const geo = await res.json();
+            detectedCity = geo.city || geo.locality || geo.principalSubdivision || 'My Location';
+          }
+        } catch {
+          // 2. Fallback to OpenStreetMap
+          try {
+            const res2 = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=10`);
+            if (res2.ok) {
+              const geo2 = await res2.json();
+              detectedCity = geo2.address?.city || geo2.address?.town || geo2.address?.village || geo2.address?.state_district || 'My Location';
+            }
+          } catch {
+            detectedCity = 'My Location';
+          }
+        }
+
+        const locObj = { name: detectedCity, lat, lng, isExact: true, detectedAt: Date.now() };
+        localStorage.setItem('sa-user-location', JSON.stringify(locObj));
+        setUserCoords(locObj);
+        setSelectedCity(detectedCity);
+        setIsDetectingLocation(false);
+        setLocationDenied(false);
+        if (notify) notify(`Exact location updated: ${detectedCity} (${lat.toFixed(2)}°N, ${lng.toFixed(2)}°E)`);
+      },
+      (err) => {
+        console.warn('Geolocation permission not granted or failed:', err);
+        setIsDetectingLocation(false);
+        setLocationDenied(true);
+        if (isManualClick && notify) {
+          notify('Location permission was denied. Please allow location access in your browser settings.');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+    );
+  }, [notify]);
+
+  // Prompt for exact location on initial component mount if not yet detected
+  useEffect(() => {
+    const saved = localStorage.getItem('sa-user-location');
+    if (!saved) {
+      detectExactLocation(false);
+    }
+
+    const handleLocationUpdate = (e) => {
+      if (e.detail?.name && e.detail?.lat && e.detail?.lng) {
+        setSelectedCity(e.detail.name);
+        setUserCoords(e.detail);
+      }
+    };
+    window.addEventListener('sa-location-updated', handleLocationUpdate);
+    return () => window.removeEventListener('sa-location-updated', handleLocationUpdate);
+  }, [detectExactLocation]);
+
+  // Strictly dynamic API fetch from DB via /panchangam/day using exact user coordinates
+  const loadPanchangam = useCallback(async (targetDate, cityName, coords, lang) => {
     setLoading(true);
     setError(null);
     const pad = (n) => String(n).padStart(2, '0');
     const dateIso = `${targetDate.getFullYear()}-${pad(targetDate.getMonth() + 1)}-${pad(targetDate.getDate())}`;
 
+    let url = `${API_BASE_URL}/panchangam/day?date=${dateIso}&city=${encodeURIComponent(cityName)}&lang=${lang}`;
+    if (coords && coords.lat && coords.lng) {
+      url += `&lat=${coords.lat}&lng=${coords.lng}`;
+    }
+
     try {
-      const res = await fetch(`${API_BASE_URL}/panchangam/day?date=${dateIso}&city=${encodeURIComponent(cityName)}&lang=${lang}`);
+      const res = await fetch(url);
       if (!res.ok) {
         throw new Error(`Server returned HTTP ${res.status}`);
       }
@@ -53,8 +150,8 @@ export default function PanchangamPage({ notify, language: propLang }) {
   }, []);
 
   useEffect(() => {
-    loadPanchangam(selectedDate, selectedCity, currentLang);
-  }, [selectedDate, selectedCity, currentLang, loadPanchangam]);
+    loadPanchangam(selectedDate, selectedCity, userCoords, currentLang);
+  }, [selectedDate, selectedCity, userCoords, currentLang, loadPanchangam]);
 
   // Date navigation handlers
   const handlePrevDay = () => {
@@ -94,6 +191,20 @@ export default function PanchangamPage({ notify, language: propLang }) {
     }
   };
 
+  const handleCitySelectChange = (e) => {
+    const val = e.target.value;
+    if (val === '__EXACT_GPS__') {
+      detectExactLocation(true);
+      return;
+    }
+    setSelectedCity(val);
+    // If selecting a standard city without GPS, clear coordinates for astronomical calculation of that city
+    const match = DEFAULT_CITIES.find((c) => c.name === val);
+    if (match) {
+      setUserCoords(null);
+    }
+  };
+
   const dateIsoValue = useMemo(() => {
     const pad = (n) => String(n).padStart(2, '0');
     return `${selectedDate.getFullYear()}-${pad(selectedDate.getMonth() + 1)}-${pad(selectedDate.getDate())}`;
@@ -106,13 +217,24 @@ export default function PanchangamPage({ notify, language: propLang }) {
     return `${days[selectedDate.getDay()]}, ${String(selectedDate.getDate()).padStart(2, '0')} ${months[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
   }, [data, selectedDate]);
 
+  // Combined city list including the user's detected location
+  const cityOptions = useMemo(() => {
+    const list = [...DEFAULT_CITIES];
+    if (userCoords?.name && !list.some((c) => c.name.toLowerCase() === userCoords.name.toLowerCase())) {
+      list.unshift({
+        name: userCoords.name,
+        label: `📍 ${userCoords.name} (My Exact Location)`,
+      });
+    }
+    return list;
+  }, [userCoords]);
+
   return (
     <div className="sa-panchangam-page">
       <div className="sa-panchangam-container">
 
         {/* ── WEBSITE HERO HEADER SECTION ── */}
         <section className="sa-panchangam-web-hero">
-          <div className="sa-web-hero-temple" aria-hidden="true" />
           <div className="sa-web-hero-content">
             <div className="sa-web-eyebrow">
               <span className="eb-line" />
@@ -148,30 +270,51 @@ export default function PanchangamPage({ notify, language: propLang }) {
             </span>
             <div className="sa-web-active-date-display">
               <h2>{displayDateText}</h2>
-              <span className="sa-web-city-tag">📍 {selectedCity}</span>
+              <span className={`sa-web-city-tag ${userCoords ? 'gps-active' : ''}`}>
+                {userCoords ? <L.Navigation size={13} className="sa-gps-icon" /> : <L.MapPin size={13} />}
+                {selectedCity}
+                {userCoords && <span className="sa-gps-verified-dot" title="Calculated from exact GPS coordinates" />}
+              </span>
             </div>
           </div>
 
           <div className="sa-web-control-divider" aria-hidden="true" />
 
           <div className="sa-web-control-actions">
-            {/* Location Selector */}
+            {/* Location Selector + Exact GPS Button */}
             <div className="sa-web-control-field">
-              <label htmlFor="panch-city-select">{t('selectLocation', 'Location')}</label>
+              <div className="sa-web-field-top">
+                <label htmlFor="panch-city-select">{t('selectLocation', 'Location')}</label>
+                <button
+                  type="button"
+                  className={`sa-web-gps-detect-btn ${isDetectingLocation ? 'detecting' : ''} ${userCoords ? 'active' : ''}`}
+                  onClick={() => detectExactLocation(true)}
+                  title="Detect Exact GPS Coordinates"
+                >
+                  {isDetectingLocation ? (
+                    <L.Loader2 size={13} className="sa-inline-spinner" />
+                  ) : (
+                    <L.Crosshair size={13} />
+                  )}
+                  <span>{isDetectingLocation ? 'Detecting...' : (userCoords ? 'GPS Exact' : 'Detect GPS')}</span>
+                </button>
+              </div>
+
               <div className="sa-web-input-wrap">
                 <L.MapPin size={16} className="sa-web-input-icon orange" />
                 <select
                   id="panch-city-select"
                   value={selectedCity}
-                  onChange={(e) => setSelectedCity(e.target.value)}
+                  onChange={handleCitySelectChange}
                   className="sa-web-select"
                   aria-label="Select City"
                 >
-                  {AVAILABLE_CITIES.map((c) => (
+                  {cityOptions.map((c) => (
                     <option key={c.name} value={c.name}>
                       {c.label}
                     </option>
                   ))}
+                  <option value="__EXACT_GPS__">🎯 [Detect My Current GPS Location]</option>
                 </select>
                 <L.ChevronDown size={14} className="sa-web-select-arrow" />
               </div>
@@ -223,7 +366,10 @@ export default function PanchangamPage({ notify, language: propLang }) {
           <div className="sa-web-loading-card">
             <L.Loader2 size={42} className="sa-web-spinner" />
             <h3>Fetching sacred Vedic Panchangam from server...</h3>
-            <p>Gathering planetary positions, tithi, nakshatram and muhurtams for {selectedCity}</p>
+            <p>
+              Gathering planetary positions, tithi, nakshatram and muhurtams for {selectedCity}
+              {userCoords ? ` (${userCoords.lat.toFixed(2)}°N, ${userCoords.lng.toFixed(2)}°E)` : ''}
+            </p>
           </div>
         )}
 
@@ -236,7 +382,7 @@ export default function PanchangamPage({ notify, language: propLang }) {
             <button
               type="button"
               className="sa-web-retry-btn"
-              onClick={() => loadPanchangam(selectedDate, selectedCity, currentLang)}
+              onClick={() => loadPanchangam(selectedDate, selectedCity, userCoords, currentLang)}
             >
               <L.RotateCw size={16} /> Retry Now
             </button>
@@ -474,11 +620,13 @@ export default function PanchangamPage({ notify, language: propLang }) {
                   </div>
                 </div>
 
-                {/* Additional Sacred Info Note */}
+                {/* Additional Sacred Info Note with Exact GPS Coordinates Confirmation */}
                 <div className="sa-web-info-strip">
                   <L.Info size={20} className="sa-strip-icon" />
                   <p>
-                    All timings dynamically calculated for <strong>{selectedCity}</strong> ({data.timezone || 'Asia/Kolkata'}). Verify with your local temple pandit for specific muhurta rituals.
+                    All timings dynamically calculated for <strong>{selectedCity}</strong>
+                    {userCoords ? ` (GPS: ${userCoords.lat.toFixed(4)}°N, ${userCoords.lng.toFixed(4)}°E)` : ` (${data.timezone || 'Asia/Kolkata'})`}.
+                    Verify with your local temple pandit for specific muhurta rituals.
                   </p>
                 </div>
               </div>

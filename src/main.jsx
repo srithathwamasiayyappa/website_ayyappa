@@ -68,6 +68,31 @@ function App() {
   const [showAppDownloadModal, setShowAppDownloadModal] = useState(false);
   const [flashUpdate, setFlashUpdate] = useState(null);
 
+  // Automatically prompt user for exact location upon visiting the website
+  useEffect(() => {
+    if (!localStorage.getItem('sa-user-location') && typeof navigator !== 'undefined' && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          let cityName = 'Hyderabad';
+          try {
+            const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);
+            if (res.ok) {
+              const geo = await res.json();
+              cityName = geo.city || geo.locality || geo.principalSubdivision || 'My Location';
+            }
+          } catch {}
+          const loc = { name: cityName, lat, lng, isExact: true, detectedAt: Date.now() };
+          localStorage.setItem('sa-user-location', JSON.stringify(loc));
+          window.dispatchEvent(new CustomEvent('sa-location-updated', { detail: loc }));
+        },
+        () => {},
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+      );
+    }
+  }, []);
+
   useEffect(() => {
     if (!logged || !profile?.id) {
       setFlashUpdate(null);
