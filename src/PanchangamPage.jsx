@@ -119,7 +119,21 @@ export default function PanchangamPage({ notify, language: propLang }) {
               <span>✦ {t('vedicAlmanacEyebrow', 'SACRED DAILY VEDIC ALMANAC')} ✦</span>
               <span className="eb-line" />
             </div>
-            <h1 className="sa-web-hero-title">{t('vedicPanchangam', 'Vedic Panchangam')}</h1>
+            <div className="sa-web-title-row">
+              <img
+                src="/images/pooja/lotus-heading-left-trans.png"
+                alt=""
+                className="sa-web-heading-lotus"
+                aria-hidden="true"
+              />
+              <h1 className="sa-web-hero-title">{t('vedicPanchangam', 'Vedic Panchangam')}</h1>
+              <img
+                src="/images/pooja/lotus-heading-right-trans.png"
+                alt=""
+                className="sa-web-heading-lotus"
+                aria-hidden="true"
+              />
+            </div>
             <p className="sa-web-hero-desc">
               {t('panchangamWebDesc', 'Explore high-precision planetary calculations, Pancha-Angas, auspicious muhurtams, and sacred guidance.')}
             </p>
