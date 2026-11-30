@@ -1,19 +1,27 @@
-/* Local @font-face for offline/guaranteed NTR font loading with instant block display */
+/* Local @font-face for offline/guaranteed Sree Krushnadevaraya font loading with instant block display */
 @font-face {
-  font-family: 'NTR';
-  src: url('/fonts/NTR-Regular.ttf') format('truetype');
+  font-family: 'Sree Krushnadevaraya';
+  src: url('/fonts/SreeKrushnadevaraya-Regular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 
-/* Indic characters mapped directly to NTR so they render in NTR even before any lang attribute resolves */
 @font-face {
-  font-family: 'IndicNTR';
-  src: url('/fonts/NTR-Regular.ttf') format('truetype');
+  font-family: 'SriKrishnadevaraya';
+  src: url('/fonts/SreeKrushnadevaraya-Regular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
+}
+
+/* Indic characters mapped directly to Sree Krushnadevaraya so they render instantly */
+@font-face {
+  font-family: 'IndicKrishnadevaraya';
+  src: url('/fonts/SreeKrushnadevaraya-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
   unicode-range: U+0900-097F, U+0B80-0BFF, U+0C00-0C7F, U+0C80-0CFF, U+200C-200D;
 }
 
@@ -23,9 +31,14 @@
   --ivory:#f4f9f6; --cream:#eaf4ef; --cream-dark:#d9ebe2; --ink:#112620;
   --muted:#57746b; --line:#cce3d8; --white:#ffffff; --success:#2b825c;
 
-  /* Typography: Poppins for English, NTR font style for Telugu, Kannada, Tamil, Hindi */
+  /* Typography: Poppins for English; Sri Krishnadevaraya font style for Telugu, Kannada, Tamil, Hindi */
   --font-english: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-indic: 'NTR', 'IndicNTR', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Devanagari', 'Poppins', sans-serif;
+  --font-telugu: 'Sree Krushnadevaraya', 'SriKrishnadevaraya', 'IndicKrishnadevaraya', serif;
+  --font-kannada: 'Noto Serif Kannada', 'Sree Krushnadevaraya', 'Noto Sans Kannada', serif;
+  --font-tamil: 'Noto Serif Tamil', 'Sree Krushnadevaraya', 'Noto Sans Tamil', serif;
+  --font-hindi: 'Noto Serif Devanagari', 'Sree Krushnadevaraya', 'Noto Sans Devanagari', serif;
+  --font-indic: 'Sree Krushnadevaraya', 'SriKrishnadevaraya', 'IndicKrishnadevaraya', 'Noto Serif Kannada', 'Noto Serif Tamil', 'Noto Serif Devanagari', 'Poppins', serif;
+
   --heading-font: var(--font-english);
   --body-font: var(--font-english);
   --indic-font: var(--font-indic);
@@ -34,24 +47,47 @@
   --shadow:0 12px 35px rgba(18,58,47,.08); --max-width:1250px;
 }
 
-/* Base Body: Indic characters automatically map to NTR by default */
+/* Base Body: Poppins for English / general, with Sree Krushnadevaraya fallback */
 body {
-  font-family: 'IndicNTR', 'Poppins', 'NTR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Poppins', 'Sree Krushnadevaraya', 'IndicKrishnadevaraya', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Regional Indic Languages: Telugu, Kannada, Tamil, Hindi use NTR font style */
+/* Regional Indic Languages: Telugu uses Sree Krushnadevaraya across complete pages */
 html[lang="te"], body[data-lang="te"], html[lang="te"] *, body[data-lang="te"] *,
+html[data-lang="te"], html[data-lang="te"] *,
+.lang-te, .lang-te * {
+  font-family: var(--font-telugu) !important;
+}
+
+/* Kannada uses Sri Krishnadevaraya classical serif style (Noto Serif Kannada / Sree Krushnadevaraya) */
 html[lang="kn"], body[data-lang="kn"], html[lang="kn"] *, body[data-lang="kn"] *,
+html[data-lang="kn"], html[data-lang="kn"] *,
+.lang-kn, .lang-kn * {
+  font-family: var(--font-kannada) !important;
+}
+
+/* Tamil uses Sri Krishnadevaraya classical serif style (Noto Serif Tamil / Sree Krushnadevaraya) */
 html[lang="ta"], body[data-lang="ta"], html[lang="ta"] *, body[data-lang="ta"] *,
+html[data-lang="ta"], html[data-lang="ta"] *,
+.lang-ta, .lang-ta * {
+  font-family: var(--font-tamil) !important;
+}
+
+/* Hindi uses Sri Krishnadevaraya classical serif style (Noto Serif Devanagari / Sree Krushnadevaraya) */
 html[lang="hi"], body[data-lang="hi"], html[lang="hi"] *, body[data-lang="hi"] *,
-html[data-lang="te"], html[data-lang="kn"], html[data-lang="ta"], html[data-lang="hi"],
-.lang-te, .lang-kn, .lang-ta, .lang-hi,
+html[data-lang="hi"], html[data-lang="hi"] *,
+.lang-hi, .lang-hi * {
+  font-family: var(--font-hindi) !important;
+}
+
+/* Sacred chants, Indic verses, stotras */
 .indic-text, .sacred-verse, .stotra-chant {
   font-family: var(--font-indic) !important;
 }
 
-/* English explicitly uses Poppins */
+/* English explicitly uses Poppins across complete pages */
 html[lang="en"], body[data-lang="en"], html[lang="en"] *, body[data-lang="en"] *,
-html[data-lang="en"], .lang-en {
+html[data-lang="en"], html[data-lang="en"] *,
+.lang-en, .lang-en * {
   font-family: var(--font-english) !important;
 }
