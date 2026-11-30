@@ -413,6 +413,14 @@
 }
 
 /* Headings & Badges */
+.legal-heading-section,
+.legal-subheading-section,
+.sec-lead-title,
+[id^="section-"],
+[id^="sub-"] {
+  scroll-margin-top: 95px !important;
+}
+
 .legal-heading-section {
   font-family: var(--heading-font, 'Playfair Display', serif);
   font-size: 20px;

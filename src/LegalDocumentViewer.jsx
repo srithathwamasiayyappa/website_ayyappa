@@ -396,22 +396,28 @@ export default function LegalDocumentViewer({ activeKey = 'terms_conditions' }) 
     if (e && e.preventDefault) e.preventDefault();
     const el = document.getElementById(id);
     if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       try {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.history.pushState(null, '', `#${id}`);
       } catch (_) {}
-
-      try {
-        const headerOffset = 95;
-        const rect = el.getBoundingClientRect();
-        const currentScroll = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
-        const targetScroll = Math.max(0, currentScroll + rect.top - headerOffset);
-        window.scrollTo({ top: targetScroll, behavior: 'smooth' });
-      } catch (_) {}
-
       setActiveSectionId(id);
       setMobileTocOpen(false);
     }
   };
+
+  // Scroll to anchor on initial load if hash is present
+  useEffect(() => {
+    if (!loading && window.location.hash) {
+      const hashId = window.location.hash.replace('#', '');
+      const el = document.getElementById(hashId);
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setActiveSectionId(hashId);
+        }, 150);
+      }
+    }
+  }, [loading]);
 
   // Window ScrollSpy
   useEffect(() => {
