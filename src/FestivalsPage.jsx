@@ -3,6 +3,7 @@ import * as L from 'lucide-react';
 import { API_BASE_URL } from './apiConfig';
 import { useLanguage } from './LanguageContext';
 import './templesPage.css';
+import './festivalsPage.css';
 
 const Icon = ({ name = 'Sparkles', size = 20, ...props }) => {
   const Component = L[name] || L.Sparkles;
@@ -54,7 +55,7 @@ export default function FestivalsPage({ notify, language: propLang }) {
 
   return (
     <div className="sa-temples-page" style={{ minHeight: '80vh', padding: '40px 16px', background: '#faf8f4' }}>
-      <div className="sa-temples-container" style={{ maxWidth: '1120px', margin: '0 auto' }}>
+      <div className="sa-temples-container sa-festivals-container">
         
         {/* Header */}
         <header className="sa-temples-header" style={{ textAlign: 'center', marginBottom: '32px' }}>
@@ -163,47 +164,35 @@ export default function FestivalsPage({ notify, language: propLang }) {
             <p style={{ color: '#666' }}>No festivals found for the selected category.</p>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '20px' }}>
+          <div className="sa-festivals-grid">
             {filtered.map((f) => (
-              <div
-                key={f.slug}
-                style={{
-                  background: '#fff',
-                  borderRadius: '14px',
-                  border: '1px solid #e8dfcf',
-                  padding: '22px',
-                  boxShadow: '0 4px 14px rgba(0,0,0,0.03)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                }}
-              >
+              <div key={f.slug} className="sa-festival-card">
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                    <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', color: '#caa049', textTransform: 'uppercase' }}>
+                  <div className="sa-fest-card-header">
+                    <span className="sa-fest-cat-tag">
                       {f.category}
                     </span>
-                    <span style={{ background: '#eaf4ee', color: '#0b3d2b', fontSize: '12px', fontWeight: 700, padding: '3px 8px', borderRadius: '6px' }}>
+                    <span className="sa-fest-weekday-badge">
                       {f.weekday}
                     </span>
                   </div>
 
-                  <h3 style={{ color: '#0b3d2b', fontSize: '19px', fontWeight: 800, margin: '4px 0 8px' }}>
+                  <h3 className="sa-fest-card-title">
                     {f.name}
                   </h3>
 
-                  <p style={{ color: '#555', fontSize: '13px', lineHeight: '1.5', margin: '0 0 16px' }}>
+                  <p className="sa-fest-card-desc">
                     {f.description}
                   </p>
                 </div>
 
-                <div style={{ borderTop: '1px solid #f0e6d6', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#666', fontSize: '13px', fontWeight: 600 }}>
-                    <Icon name="Calendar" size={15} color="#caa049" />
+                <div className="sa-fest-card-footer">
+                  <div className="sa-fest-date-pill">
+                    <Icon name="Calendar" size={14} color="#caa049" />
                     <span>{f.date}</span>
                   </div>
 
-                  <span style={{ fontSize: '12px', color: '#888' }}>
+                  <span className="sa-fest-city-tag">
                     📍 {f.city}
                   </span>
                 </div>
