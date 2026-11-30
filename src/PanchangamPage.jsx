@@ -231,36 +231,49 @@ export default function PanchangamPage({ notify, language: propLang }) {
 
   return (
     <div className="sa-panchangam-page">
+      {/* Devotional Watermark Background with Subtle Opacity - Matching Categories Page */}
+      <div className="sa-panchangam-bg-watermark" aria-hidden="true">
+        <img
+          src="/images/ayyappa-tiger-gold-bg.png"
+          alt=""
+          className="sa-panchangam-bg-watermark-img"
+        />
+      </div>
+
       <div className="sa-panchangam-container">
 
-        {/* ── WEBSITE HERO HEADER SECTION ── */}
-        <section className="sa-panchangam-web-hero">
-          <div className="sa-web-hero-content">
-            <div className="sa-web-eyebrow">
-              <span className="eb-line" />
-              <span>✦ {t('vedicAlmanacEyebrow', 'SACRED DAILY VEDIC ALMANAC')} ✦</span>
-              <span className="eb-line" />
-            </div>
-            <div className="sa-web-title-row">
-              <img
-                src="/images/pooja/lotus-heading-left-trans.png"
-                alt=""
-                className="sa-web-heading-lotus"
-                aria-hidden="true"
-              />
-              <h1 className="sa-web-hero-title">{t('vedicPanchangam', 'Vedic Panchangam')}</h1>
-              <img
-                src="/images/pooja/lotus-heading-right-trans.png"
-                alt=""
-                className="sa-web-heading-lotus"
-                aria-hidden="true"
-              />
-            </div>
-            <p className="sa-web-hero-desc">
-              {t('panchangamWebDesc', 'Explore high-precision planetary calculations, Pancha-Angas, auspicious muhurtams, and sacred guidance.')}
-            </p>
+        {/* ── WEBSITE HERO HEADER (MATCHING CATEGORIES / DEVOTIONAL SERVICES PAGE) ── */}
+        <header className="sa-panch-header">
+          {/* Top golden lotus */}
+          <div className="sa-panch-lotus-top">
+            <img
+              src="/images/home/heading-lotus-transparent.png"
+              alt=""
+              className="sa-panch-lotus-img"
+              aria-hidden="true"
+            />
           </div>
-        </section>
+
+          {/* Eyebrow with diamond & flourish */}
+          <div className="sa-panch-eyebrow">
+            <span className="sa-panch-flourish">― ◆</span>
+            <span className="sa-panch-eyebrow-text">{t('vedicAlmanacEyebrow', 'SACRED DAILY VEDIC ALMANAC')}</span>
+            <span className="sa-panch-flourish">◆ ―</span>
+          </div>
+
+          <h1 className="sa-panch-title">{t('vedicPanchangam', 'Vedic Panchangam')}</h1>
+
+          <p className="sa-panch-subtitle">
+            {t('panchangamWebDesc', 'Explore high-precision planetary calculations, Pancha-Angas, auspicious muhurtams, and sacred guidance.')}
+          </p>
+
+          {/* Fine golden horizontal decorative divider */}
+          <div className="sa-panch-divider" aria-hidden="true">
+            <span className="sa-panch-divider-line"></span>
+            <span className="sa-panch-divider-diamond">◆</span>
+            <span className="sa-panch-divider-line"></span>
+          </div>
+        </header>
 
         {/* ── TOP WEBSITE CONTROL BAR (LOCATION + DATE NAVIGATOR) ── */}
         <section className="sa-web-control-panel">
