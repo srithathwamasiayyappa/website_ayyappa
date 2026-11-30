@@ -11,6 +11,12 @@ const Icon = ({ name = 'Sparkles', size = 18, ...props }) => {
 };
 
 const DOC_CONFIG = {
+  about_us: {
+    badge: 'About the Platform',
+    title: 'About Saranam Ayyappa',
+    desc: 'Connect. Pray. Serve. — Your sacred digital sanctuary for Lord Ayyappa devotion, authentic temple traditions, and Sanatana Dharma.',
+    route: '/about'
+  },
   terms_conditions: {
     badge: 'Legal & Devotional Policy',
     title: 'Terms & Conditions',
@@ -32,6 +38,35 @@ const DOC_CONFIG = {
 };
 
 const DEFAULT_DOC_CONTENT = {
+  about_us: `<h2>1. WHO WE ARE</h2>
+<p>Welcome to <strong>Saranam Ayyappa</strong>, a sacred digital devotional sanctuary dedicated to Lord Ayyappa Swami devotees worldwide. We connect devotees with authentic spiritual knowledge, traditional temple rituals, daily Panchangam, and sacred pilgrimage guidelines.</p>
+<p>Inspired by the divine teachings and timeless traditions associated with Lord Ayyappa, our mission is to make authentic devotional resources accessible to individuals and families through modern, respectful technology.</p>
+
+<h2>2. OUR VISION</h2>
+<p>To preserve, celebrate, and make authentic Sanatana Dharma and Lord Ayyappa traditions universally accessible to every devotee, irrespective of geographic boundaries.</p>
+
+<h2>3. OUR MISSION</h2>
+<p>Preserving sacred Vedic heritage, empowering temple trusts (Dharma Karthas), and facilitating meaningful worship through reliable digital technologies.</p>
+
+<h2>4. OUR CORE PHILOSOPHY</h2>
+<p><strong>Connect. Pray. Serve.</strong> Faith is a lived journey of discipline, compassion, self-realization, and seva to the divine and community.</p>
+
+<h2>5. WHAT YOU CAN EXPLORE</h2>
+<ul>
+  <li><strong>Pooja Vidhanam:</strong> Step-by-step sacred pooja guidance and sankalpam procedures.</li>
+  <li><strong>Divine Stotras & Slokas:</strong> Authentic hymns, 108 Ashtothram, and Harivarasanam in 5 languages.</li>
+  <li><strong>Daily Panchangam:</strong> Accurate astronomical timings, Tithi, Nakshatra, and Rahu Kalam.</li>
+  <li><strong>Devotional Bhajans:</strong> Sacred songs and classical melodies for daily prayers.</li>
+  <li><strong>Sacred Temples:</strong> Directory of historic Ayyappa shrines, timings, and festival dates.</li>
+  <li><strong>Annadanam & Seva:</strong> Facilitating voluntary community feeding and pilgrim seva.</li>
+</ul>
+
+<h2>6. MULTILINGUAL DEVOTIONAL ACCESS</h2>
+<p>Devotion is felt most deeply in one's mother tongue. Saranam Ayyappa provides comprehensive devotional resources across <strong>Telugu, Kannada, Tamil, Hindi, and English</strong> with authentic regional font styling.</p>
+
+<h2>7. CONNECT WITH US</h2>
+<p>For questions, temple registrations, or devotional suggestions, devotees and temple trusts can reach us anytime at <a href="mailto:support@saranamayyappa.org">support@saranamayyappa.org</a>.</p>`,
+
   privacy_policy: `<h2>1. INTRODUCTION & DEVOTIONAL PLATFORM SCOPE</h2>
 <p>Welcome to <strong>Saranam Ayyappa</strong>, a sacred digital sanctuary and pilgrimage companion dedicated to Lord Ayyappa Swami devotees worldwide. We operate with the highest standards of spiritual reverence, transparency, and data integrity. This Privacy Policy governs your use of our website, mobile application, and digital seva portal.</p>
 <p>By accessing or using our services, you entrust us with certain personal and devotional preferences. We pledge never to commercialize, sell, lease, or compromise your personal data.</p>
@@ -506,7 +541,7 @@ export default function LegalDocumentViewer({ activeKey = 'terms_conditions' }) 
       <nav className="legal-breadcrumbs" aria-label="Breadcrumb">
         <Link to="/">Home</Link>
         <span className="sep">/</span>
-        <span>Legal & Governance</span>
+        <span>{activeKey === 'about_us' ? 'About Platform' : 'Legal & Governance'}</span>
         <span className="sep">/</span>
         <span className="current">{currentConfig.title}</span>
       </nav>
@@ -543,7 +578,13 @@ export default function LegalDocumentViewer({ activeKey = 'terms_conditions' }) 
         <p className="legal-banner-desc">{currentConfig.desc}</p>
 
         {/* Top Tab Bar Switcher */}
-        <nav className="legal-tabs-row" aria-label="Legal documents">
+        <nav className="legal-tabs-row" aria-label="Portal documents">
+          <Link
+            to="/about"
+            className={`legal-tab-btn ${activeKey === 'about_us' ? 'active' : ''}`}
+          >
+            <Icon name="Compass" size={16} /> About Us
+          </Link>
           <Link
             to="/terms"
             className={`legal-tab-btn ${activeKey === 'terms_conditions' ? 'active' : ''}`}
@@ -676,10 +717,22 @@ export default function LegalDocumentViewer({ activeKey = 'terms_conditions' }) 
               <p style={{ color: '#173D32', fontWeight: 600 }}>Loading official document from database...</p>
             </div>
           ) : processedHtml ? (
-            <article
-              className="legal-prose"
-              dangerouslySetInnerHTML={{ __html: processedHtml }}
-            />
+            <>
+              <article
+                className="legal-prose"
+                dangerouslySetInnerHTML={{ __html: processedHtml }}
+              />
+              {activeKey === 'about_us' && (
+                <div style={{ marginTop: 32, marginBottom: 12, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+                  <Link to="/categories" className="btn primary" style={{ textDecoration: 'none' }}>
+                    <Icon name="Sparkles" size={16} /> Explore Devotional Services
+                  </Link>
+                  <Link to="/temples" className="btn outline" style={{ textDecoration: 'none' }}>
+                    <Icon name="Compass" size={16} /> Sacred Temples
+                  </Link>
+                </div>
+              )}
+            </>
           ) : (
             <div style={{ padding: '60px 0', textAlign: 'center', color: '#c0392b' }}>
               <Icon name="AlertCircle" size={32} />
