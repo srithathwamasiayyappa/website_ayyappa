@@ -32,8 +32,7 @@
   justify-content: center;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.12; /* Refined elegant devotional opacity */
-  mix-blend-mode: multiply;
+  opacity: 0.16;
   transition: opacity 0.3s ease;
 }
 
@@ -42,7 +41,7 @@
   height: auto;
   max-height: 85vh;
   object-fit: contain;
-  filter: contrast(1.1) brightness(0.95);
+  filter: contrast(1.08) brightness(0.98);
 }
 
 /* Main Content Container matching Image 2 desktop viewport */
