@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════════════════════════
-   VEDIC PANCHANGAM — DYNAMIC MOBILE & WEB DEVOTIONAL STYLES
-   Directly matching reference application screenshot: media_1796024869199_338d5b47.jpg
+   VEDIC PANCHANGAM — FULL EXPANSIVE DESKTOP WEBSITE STYLES
+   Directly matching reference application content in an industry-level website format
    Strictly dynamic DB-driven data presentation — Zero static / mock data
    ══════════════════════════════════════════════════════════════════════════════ */
 
@@ -9,156 +9,245 @@
   min-height: 100vh;
   width: 100%;
   background: 
-    radial-gradient(ellipse 90% 70% at 50% 20%, #fbf8f0 0%, #f5efe3 60%, #ece2d2 100%);
-  background-attachment: fixed;
-  padding: 0 0 60px;
+    url("/images/pooja/pooja-vidhanam-background.png") no-repeat top center,
+    radial-gradient(ellipse 90% 70% at 50% 20%, #fcf9f2 0%, #f5efe3 55%, #eae0d0 100%);
+  background-size: 100% auto, cover;
+  background-attachment: scroll, fixed;
+  padding: 0 0 70px;
   overflow-x: hidden;
   box-sizing: border-box;
   font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: #1e293b;
 }
 
-/* Centered Mobile/Web Content Card Container */
+/* Expansive Full-Width Website Container */
 .sa-panchangam-container {
-  max-width: 520px;
-  width: min(calc(100% - 32px), 520px);
+  max-width: 1280px;
+  width: min(calc(100% - 48px), 1280px);
   margin: 0 auto;
   position: relative;
   z-index: 2;
-  padding-top: 16px;
+  padding-top: 10px;
 }
 
-/* ── APP HEADER BAR ── */
-.sa-panchangam-app-header {
-  background: linear-gradient(135deg, #0e3020 0%, #15452e 100%);
-  color: #ffffff;
-  padding: 16px 20px;
-  border-radius: 18px;
-  margin-bottom: 16px;
-  box-shadow: 0 4px 16px rgba(14, 48, 32, 0.2);
-  text-align: center;
-}
-
-.sa-panchangam-header-ornament {
+/* ── WEBSITE HERO HEADER ── */
+.sa-panchangam-web-hero {
+  position: relative;
+  min-height: 180px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  text-align: center;
+  margin-bottom: 24px;
+  padding: 24px 0 10px;
 }
 
-.sa-bell-icon {
-  font-size: 20px;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-}
-
-.sa-bell-icon.reverse {
-  transform: scaleX(-1);
-}
-
-.sa-panchangam-header-title {
-  margin: 0;
-  font-size: 1.45rem;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
-}
-
-/* ── TOP CONTROLS: LOCATION & DATE NAVIGATOR ── */
-.sa-panchangam-top-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-/* Location Selector Pill */
-.sa-location-pill {
+.sa-web-hero-content {
   position: relative;
+  z-index: 2;
+  max-width: 780px;
+}
+
+.sa-web-eyebrow {
   display: inline-flex;
   align-items: center;
-  background: #fbf5ea;
-  border: 1px solid #ebd8b5;
-  border-radius: 30px;
-  padding: 6px 14px 6px 12px;
-  width: fit-content;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  gap: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #b45309;
+  text-transform: uppercase;
+  margin-bottom: 8px;
 }
 
-.sa-loc-icon {
+.sa-web-eyebrow .eb-line {
+  width: 36px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #b45309, transparent);
+}
+
+.sa-web-hero-title {
+  font-size: 2.35rem;
+  font-weight: 800;
+  color: #0f3d26;
+  margin: 0 0 8px;
+  letter-spacing: -0.5px;
+}
+
+.sa-web-hero-desc {
+  font-size: 1rem;
+  color: #574836;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ── WEBSITE TOP CONTROL PANEL ── */
+.sa-web-control-panel {
+  background: #ffffff;
+  border: 1px solid #ebd8b5;
+  border-radius: 20px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  margin-bottom: 24px;
+  gap: 20px;
+}
+
+.sa-web-control-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sa-web-panel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #b45309;
+  letter-spacing: 1px;
+}
+
+.sa-web-active-date-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sa-web-active-date-display h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #123824;
+  margin: 0;
+}
+
+.sa-web-city-tag {
+  background: #fbf5ea;
+  border: 1px solid #ebd8b5;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #143522;
+}
+
+.sa-web-control-divider {
+  width: 1px;
+  height: 48px;
+  background: #ebd8b5;
+}
+
+.sa-web-control-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.sa-web-control-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sa-web-control-field label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #78716c;
+}
+
+.sa-web-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #fbf8f2;
+  border: 1.5px solid #e5d3b0;
+  border-radius: 12px;
+  padding: 6px 12px;
+  min-width: 170px;
+}
+
+.sa-web-input-icon.orange {
   color: #ea580c;
-  margin-right: 6px;
+  margin-right: 8px;
   flex-shrink: 0;
 }
 
-.sa-loc-select {
+.sa-web-select {
   border: none;
   background: transparent;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #1e3a29;
-  cursor: pointer;
+  color: #143522;
   outline: none;
+  width: 100%;
+  cursor: pointer;
   appearance: none;
   padding-right: 18px;
   font-family: inherit;
 }
 
-.sa-loc-chevron {
+.sa-web-select-arrow {
   position: absolute;
   right: 10px;
   color: #78716c;
   pointer-events: none;
 }
 
-/* Date Navigator Pill */
-.sa-date-navigator-pill {
+.sa-web-date-navigator {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  background: #ffffff;
-  border: 1px solid #ebd8b5;
-  border-radius: 30px;
-  padding: 6px 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  gap: 6px;
+  background: #fbf8f2;
+  border: 1.5px solid #e5d3b0;
+  border-radius: 12px;
+  padding: 3px;
 }
 
-.sa-nav-arrow-btn {
-  background: #f8f3e9;
-  border: 1px solid #e7d5b4;
-  color: #574836;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+.sa-web-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: #ffffff;
+  color: #143522;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
 }
 
-.sa-nav-arrow-btn:hover {
-  background: #ecdcb9;
-  color: #1e3a29;
+.sa-web-nav-btn:hover {
+  background: #123824;
+  color: #ffffff;
 }
 
-.sa-date-display-wrap {
+.sa-web-date-pill-trigger {
   position: relative;
-  cursor: pointer;
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex: 1;
+  gap: 8px;
+  padding: 4px 12px;
+  cursor: pointer;
 }
 
-.sa-date-display-text {
-  font-size: 1.05rem;
+.sa-web-cal-icon {
+  color: #b45309;
+}
+
+.sa-web-pill-date {
+  font-size: 0.92rem;
   font-weight: 700;
   color: #143522;
-  letter-spacing: 0.2px;
 }
 
-.sa-hidden-date-input {
+.sa-hidden-web-date-input {
   position: absolute;
   opacity: 0;
   width: 100%;
@@ -168,383 +257,430 @@
   cursor: pointer;
 }
 
-/* ── SAMVATSARA & PAKSHA BANNER ── */
-.sa-samvatsara-banner {
-  background: #fdf3e5;
-  border: 1px solid #eedec4;
+/* ── SAMVATSARA & PAKSHA FULL-WIDTH RIBBON ── */
+.sa-web-samvatsara-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: linear-gradient(90deg, #fef7ed 0%, #faedd9 50%, #fef7ed 100%);
+  border: 1px solid #ebd0a7;
   border-radius: 30px;
-  padding: 8px 16px;
-  text-align: center;
+  padding: 10px 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(180, 83, 9, 0.05);
+}
+
+.sa-ribbon-ornament {
+  color: #d97706;
+  font-size: 14px;
+}
+
+.sa-ribbon-text {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #8b5b29;
+  letter-spacing: 0.2px;
+}
+
+/* ── ROW 1: FOUR HIGHLIGHT CARDS (4 COLUMNS) ── */
+.sa-web-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.sa-web-highlight-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sa-web-highlight-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+}
+
+.sa-wh-icon-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 14px;
 }
 
-.sa-samvatsara-text {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: #8b5b29;
-  letter-spacing: 0.1px;
-}
-
-/* ── SUNRISE & SUNSET DUAL CARDS ── */
-.sa-sun-cards-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.sa-sun-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: linear-gradient(135deg, #fff9f2 0%, #fff4e8 100%);
-  border: 1px solid #f6d8ba;
-  border-radius: 16px;
-  padding: 12px 14px;
-  box-shadow: 0 2px 6px rgba(234, 88, 12, 0.05);
-}
-
-.sa-sun-card-badge {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #fff;
+/* Sunrise Card */
+.sunrise-card {
   border: 1.5px solid #fed7aa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(249, 115, 22, 0.12);
+  background: linear-gradient(145deg, #fffaf5 0%, #fff4e8 100%);
 }
-
-.sa-sun-icon {
-  color: #ea580c;
-}
-
-.sa-sunset-icon {
-  color: #c2410c;
-}
-
-.sa-sun-card-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.sa-sun-card-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  color: #9a6538;
-}
-
-.sa-sun-card-time {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #1e293b;
-}
-
-/* ── SECTION BLOCKS ── */
-.sa-section-block {
-  margin-bottom: 22px;
-}
-
-.sa-section-heading {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #143522;
-  margin: 0 0 10px 4px;
-}
-
-.sa-section-heading.shubha-heading {
-  color: #143522;
-}
-
-.sa-section-heading.ashubha-heading {
-  color: #7f1d1d;
-}
-
-/* ── PANCHA-ANGAS (FIVE SACRED LIMBS) CARD ── */
-.sa-pancha-angas-card {
-  background: #ffffff;
-  border: 1px solid #ebd8b5;
-  border-radius: 18px;
-  padding: 8px 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-.sa-anga-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px 4px;
-}
-
-.sa-anga-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.sa-anga-badge {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.sa-anga-badge.moon-badge {
-  background: #fef3c7;
-  color: #d97706;
-}
-
-.sa-anga-badge.star-badge {
-  background: #dcfce7;
-  color: #16a34a;
-}
-
-.sa-anga-badge.sun-badge {
+.sunrise-badge {
   background: #ffedd5;
   color: #ea580c;
 }
 
-.sa-anga-badge.yoga-badge {
+/* Sunset Card */
+.sunset-card {
+  border: 1.5px solid #fdba74;
+  background: linear-gradient(145deg, #fff8f5 0%, #ffeedd 100%);
+}
+.sunset-badge {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+/* Shubha Kalam Card */
+.shubha-card {
+  border: 1.5px solid #bbf7d0;
+  background: linear-gradient(145deg, #f2fcf6 0%, #e6f9ee 100%);
+}
+.sa-wh-top-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.shubha-badge {
+  background: #dcfce7;
+  color: #16a34a;
+  margin-bottom: 0;
+}
+.sa-web-shubham-pill {
+  background: #15803d;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+/* Guidance Card */
+.guidance-card {
+  border: 1.5px solid #fde68a;
+  background: linear-gradient(145deg, #fffdf5 0%, #fff9e6 100%);
+}
+.guidance-badge {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.sa-wh-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.sa-wh-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #78716c;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.sa-wh-label.green-label {
+  color: #15803d;
+}
+.sa-wh-label.gold-label {
+  color: #b45309;
+}
+
+.sa-wh-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.sa-wh-value.green-value {
+  color: #14532d;
+}
+
+.sa-wh-guidance-text {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #143522;
+  line-height: 1.35;
+  margin-bottom: 6px;
+}
+
+.sa-wh-sub {
+  font-size: 0.78rem;
+  color: #64748b;
+  font-weight: 500;
+}
+.sa-wh-sub.green-sub {
+  color: #276749;
+  font-style: italic;
+}
+.sa-wh-sub.gold-sub {
+  color: #92400e;
+}
+
+/* ── ROW 2: PANCHA-ANGAS & ASHUBHA KALAM SPLIT (2 COLUMNS) ── */
+.sa-web-columns-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 22px;
+}
+
+.sa-web-column-card {
+  background: #ffffff;
+  border: 1px solid #ebd8b5;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.sa-web-card-header {
+  margin-bottom: 20px;
+  border-bottom: 1.5px solid #f3e8d7;
+  padding-bottom: 14px;
+}
+
+.sa-web-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.sa-card-title-icon {
+  color: #15803d;
+}
+.sa-card-title-icon.red {
+  color: #dc2626;
+}
+
+.sa-web-card-header h2 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #123824;
+  margin: 0;
+}
+.sa-web-card-header h2.red-title {
+  color: #991b1b;
+}
+
+.sa-web-card-header-sub {
+  font-size: 0.82rem;
+  color: #78716c;
+  display: block;
+}
+
+/* ── PANCHA-ANGAS LIST ITEMS ── */
+.sa-web-angas-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sa-web-anga-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #fdfbf7;
+  border: 1px solid #f2e7d5;
+  border-radius: 14px;
+  transition: all 0.2s ease;
+}
+
+.sa-web-anga-row:hover {
+  background: #faf4e8;
+  border-color: #ebd0a7;
+}
+
+.sa-web-anga-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sa-web-anga-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sa-web-anga-badge.moon-badge {
+  background: #fef3c7;
+  color: #d97706;
+}
+.sa-web-anga-badge.star-badge {
+  background: #dcfce7;
+  color: #16a34a;
+}
+.sa-web-anga-badge.sun-badge {
+  background: #ffedd5;
+  color: #ea580c;
+}
+.sa-web-anga-badge.yoga-badge {
   background: #f3e8ff;
   color: #9333ea;
 }
-
-.sa-anga-badge.karana-badge {
+.sa-web-anga-badge.karana-badge {
   background: #e0f2fe;
   color: #0284c7;
 }
 
-.sa-anga-label {
-  font-size: 0.96rem;
-  font-weight: 600;
-  color: #1a3826;
+.sa-web-anga-title-wrap {
+  display: flex;
+  flex-direction: column;
 }
 
-.sa-anga-right {
+.sa-web-anga-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #143522;
+}
+
+.sa-web-anga-desc {
+  font-size: 0.74rem;
+  color: #78716c;
+}
+
+.sa-web-anga-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
 }
 
-.sa-anga-primary {
-  font-size: 1.02rem;
-  font-weight: 700;
+.sa-web-anga-primary {
+  font-size: 1.15rem;
+  font-weight: 800;
   color: #0f172a;
 }
 
-.sa-anga-sub {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: #64748b;
+.sa-web-anga-sub {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b45309;
   margin-top: 2px;
 }
 
-.sa-anga-divider {
-  height: 1px;
-  background: #f3e9d8;
-  margin: 0;
+/* ── ASHUBHA KALAM LIST ITEMS ── */
+.ashubha-column-card {
+  border-color: #fecdd3;
+  background: #ffffff;
 }
 
-/* ── SHUBHA KALAM (AUSPICIOUS) CARD ── */
-.sa-shubha-kalam-card {
-  background: linear-gradient(135deg, #eafaf1 0%, #f4fdf8 100%);
-  border: 1px solid #bbf7d0;
-  border-radius: 18px;
-  padding: 16px 18px;
-  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.08);
-}
-
-.sa-shubha-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.sa-shubha-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.sa-shubha-badge {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #dcfce7;
-  color: #16a34a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.sa-shubha-title {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #15803d;
-}
-
-.sa-shubham-tag {
-  background: #15803d;
-  color: #ffffff;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  padding: 3px 10px;
-  border-radius: 20px;
-}
-
-.sa-shubha-timing {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: #14532d;
-  margin-left: 42px;
-  margin-bottom: 4px;
-}
-
-.sa-shubha-subtext {
-  margin: 0 0 0 42px;
-  font-size: 0.8rem;
-  color: #3b7450;
-  font-style: italic;
-}
-
-/* ── ASHUBHA KALAM (INAUSPICIOUS / VARJYAM) CARD ── */
-.sa-ashubha-kalam-card {
-  background: linear-gradient(135deg, #fff5f5 0%, #fff8f8 100%);
-  border: 1px solid #fed7d7;
-  border-radius: 18px;
-  padding: 14px 18px;
+.sa-web-ashubha-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.06);
+  margin-bottom: 20px;
 }
 
-.sa-ashubha-row {
+.sa-web-ashubha-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid;
+  transition: transform 0.2s ease;
 }
 
-.sa-ashubha-label-wrap {
+.sa-web-ashubha-item.red-border {
+  background: linear-gradient(135deg, #fff5f5 0%, #fff8f8 100%);
+  border-color: #fecaca;
+}
+.sa-web-ashubha-item.orange-border {
+  background: linear-gradient(135deg, #fffaf5 0%, #fff6ee 100%);
+  border-color: #fed7aa;
+}
+.sa-web-ashubha-item.purple-border {
+  background: linear-gradient(135deg, #faf5ff 0%, #f7effe 100%);
+  border-color: #e9d5ff;
+}
+
+.sa-web-ashubha-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-.sa-dot {
-  width: 8px;
-  height: 8px;
+.sa-web-dot {
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  display: inline-block;
-}
-
-.sa-dot.red-dot {
-  background: #dc2626;
-}
-
-.sa-dot.orange-dot {
-  background: #ea580c;
-}
-
-.sa-dot.purple-dot {
-  background: #9333ea;
-}
-
-.sa-ashubha-label {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #334155;
-}
-
-.sa-ashubha-time {
-  font-size: 0.96rem;
-  font-weight: 700;
-}
-
-.sa-ashubha-time.red-time {
-  color: #b91c1c;
-}
-
-.sa-ashubha-time.orange-time {
-  color: #c2410c;
-}
-
-.sa-ashubha-time.purple-time {
-  color: #7e22ce;
-}
-
-/* ── TODAY'S SPECIAL & VRATHAM CARD ── */
-.sa-special-card {
-  background: linear-gradient(135deg, #fffaf0 0%, #fff6e8 100%);
-  border: 1px solid #fed7aa;
-  border-radius: 18px;
-  padding: 16px 18px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.08);
-}
-
-.sa-special-badge {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #fef3c7;
-  border: 1.5px solid #fde68a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
 }
+.sa-web-dot.red-dot { background: #dc2626; }
+.sa-web-dot.orange-dot { background: #ea580c; }
+.sa-web-dot.purple-dot { background: #9333ea; }
 
-.sa-diya-icon {
-  color: #d97706;
-}
-
-.sa-special-body {
-  display: flex;
-  flex-direction: column;
-}
-
-.sa-special-title {
-  margin: 0 0 3px;
-  font-size: 1rem;
+.sa-web-ashubha-name {
+  font-size: 1.02rem;
   font-weight: 700;
-  color: #143522;
+  color: #1e293b;
+  display: block;
 }
 
-.sa-special-text {
-  margin: 0;
-  font-size: 0.88rem;
-  font-weight: 500;
+.sa-web-ashubha-desc {
+  font-size: 0.74rem;
+  color: #64748b;
+}
+
+.sa-web-ashubha-time {
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+.sa-web-ashubha-time.red-time { color: #b91c1c; }
+.sa-web-ashubha-time.orange-time { color: #c2410c; }
+.sa-web-ashubha-time.purple-time { color: #7e22ce; }
+
+/* Additional info strip */
+.sa-web-info-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.sa-strip-icon {
+  color: #0284c7;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sa-web-info-strip p {
+  font-size: 0.8rem;
   color: #475569;
-  line-height: 1.4;
+  line-height: 1.45;
+  margin: 0;
 }
 
 /* ── LOADING & ERROR STATES ── */
-.sa-panchangam-loading-card,
-.sa-panchangam-error-card {
+.sa-web-loading-card,
+.sa-web-error-card {
   background: #ffffff;
   border: 1px solid #ebd8b5;
-  border-radius: 18px;
-  padding: 40px 24px;
+  border-radius: 20px;
+  padding: 50px 30px;
   text-align: center;
-  margin: 30px 0;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  margin: 40px 0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
 }
 
-.sa-spinner {
+.sa-web-spinner {
   animation: spin 1s linear infinite;
-  color: #166534;
-  margin-bottom: 12px;
+  color: #15803d;
+  margin-bottom: 16px;
 }
 
 @keyframes spin {
@@ -552,43 +688,49 @@
   to { transform: rotate(360deg); }
 }
 
-.sa-loading-text {
-  font-size: 0.95rem;
-  color: #574836;
-  font-weight: 500;
+.sa-web-loading-card h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #143522;
+  margin: 0 0 6px;
+}
+
+.sa-web-loading-card p {
+  color: #78716c;
+  font-size: 0.92rem;
   margin: 0;
 }
 
-.sa-panchangam-error-card {
+.sa-web-error-card {
   border-color: #fca5a5;
   background: #fffafa;
 }
 
-.sa-error-icon {
+.sa-web-error-icon {
   color: #dc2626;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
-.sa-panchangam-error-card h3 {
-  margin: 0 0 8px;
+.sa-web-error-card h3 {
+  margin: 0 0 6px;
   color: #991b1b;
-  font-size: 1.1rem;
+  font-size: 1.25rem;
 }
 
-.sa-panchangam-error-card p {
+.sa-web-error-card p {
   color: #64748b;
-  font-size: 0.9rem;
-  margin-bottom: 16px;
+  font-size: 0.95rem;
+  margin-bottom: 20px;
 }
 
-.sa-retry-btn {
-  background: #166534;
+.sa-web-retry-btn {
+  background: #15803d;
   color: #ffffff;
   border: none;
-  border-radius: 20px;
-  padding: 8px 20px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  border-radius: 24px;
+  padding: 10px 24px;
+  font-size: 0.95rem;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -596,20 +738,36 @@
   transition: background 0.2s;
 }
 
-.sa-retry-btn:hover {
-  background: #14532d;
+.sa-web-retry-btn:hover {
+  background: #123824;
 }
 
-/* ── RESPONSIVE TWEAKS ── */
-@media (max-width: 480px) {
-  .sa-panchangam-container {
-    width: calc(100% - 24px);
-    padding-top: 10px;
+/* ── RESPONSIVE ADAPTATIONS (WEBSITE) ── */
+@media (max-width: 1080px) {
+  .sa-web-highlights-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
-  .sa-panchangam-header-title {
-    font-size: 1.3rem;
+  .sa-web-columns-grid {
+    grid-template-columns: 1fr;
   }
-  .sa-sun-card-time {
-    font-size: 1.05rem;
+}
+
+@media (max-width: 768px) {
+  .sa-web-control-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sa-web-control-divider {
+    display: none;
+  }
+  .sa-web-control-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sa-web-input-wrap {
+    min-width: 100%;
+  }
+  .sa-web-highlights-grid {
+    grid-template-columns: 1fr;
   }
 }
