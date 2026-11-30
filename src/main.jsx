@@ -1790,8 +1790,8 @@ function App() {
           />
         </ProfilePortalLayout>
       )}
-      {path === '/terms' && <TermsPage />}
-      {path === '/privacy' && <PrivacyPolicyPage />}
+      {(path === '/terms' || path === '/terms-conditions' || path === '/terms-and-conditions') && <TermsPage />}
+      {(path === '/privacy' || path === '/privacy-policy') && <PrivacyPolicyPage />}
       {(path === '/refund-policy' || path === '/refund') && <RefundPolicyPage />}
       {path === '/about' && <AboutPage />}
       {path === '/contact' && <ContactPage notify={notify} />}
