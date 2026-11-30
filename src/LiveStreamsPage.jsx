@@ -129,6 +129,15 @@ export default function LiveStreamsPage({ notify }) {
 
   return (
     <main className="sa-live-page">
+      {/* Devotional Watermark Background with Subtle Opacity - Matching Categories / Panchangam */}
+      <div className="sa-live-bg-watermark" aria-hidden="true">
+        <img
+          src="/images/ayyappa-tiger-gold-bg.png"
+          alt=""
+          className="sa-live-bg-watermark-img"
+        />
+      </div>
+
       <div className="sa-live-container">
         {/* =========================================================
             PHASE 3: PAGE HEADING WITH FLANKING GOLD LOTUSES

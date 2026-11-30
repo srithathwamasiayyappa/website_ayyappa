@@ -54,7 +54,16 @@ export default function FestivalsPage({ notify, language: propLang }) {
   });
 
   return (
-    <div className="sa-temples-page" style={{ minHeight: '80vh', padding: '40px 16px', background: '#faf8f4' }}>
+    <div className="sa-festivals-page">
+      {/* Devotional Watermark Background with Subtle Opacity - Matching Categories / Panchangam */}
+      <div className="sa-festivals-bg-watermark" aria-hidden="true">
+        <img
+          src="/images/ayyappa-tiger-gold-bg.png"
+          alt=""
+          className="sa-festivals-bg-watermark-img"
+        />
+      </div>
+
       <div className="sa-temples-container sa-festivals-container">
         
         {/* Header */}
