@@ -12,14 +12,6 @@ const Icon = ({ name, size = 20, ...props }) => {
   return <Component size={size} strokeWidth={1.9} {...props} />;
 };
 
-/* 1. Devotional Updates for Ticker (short announcements) */
-const tickerUpdates = [
-  { title: "Mandala Pooja season guides & daily rituals now available", url: "/subcategories" },
-  { title: "Explore historic pilgrimage shrines across India", url: "/temples" },
-  { title: "Today's community Annadanam locations & seva guidelines", url: "/food-donations" },
-  { title: "Daily Panchangam: Tithi, Nakshatram & auspicious muhurthams", url: "/panchangam" },
-];
-
 /* 2. Today's Curated Devotional Content (replaces duplicate Devotional Learning) */
 const featuredDevotionItems = [
   {
@@ -200,24 +192,9 @@ function SectionHeading({ eyebrow, title, description, link, linkText = "View Al
   );
 }
 
-/* SECTION 2: Hero Section & Integrated Devotional Ticker matching Reference 3 */
+/* SECTION 2: Hero Section */
 function HeroSection() {
   const { t } = useLanguage();
-  const [current, setCurrent] = useState(0);
-
-  const previous = () => {
-    setCurrent((idx) => (idx - 1 + tickerUpdates.length) % tickerUpdates.length);
-  };
-  const next = () => {
-    setCurrent((idx) => (idx + 1) % tickerUpdates.length);
-  };
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrent((idx) => (idx + 1) % tickerUpdates.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
 
   return (
     <section className="sa-home-hero" aria-label="Sacred Devotional Hero Banner">
@@ -295,40 +272,6 @@ function HeroSection() {
             className="sa-home-hero-deity-img"
             fetchpriority="high"
           />
-        </div>
-      </div>
-
-      {/* Devotional Updates Ticker — Positioned cleanly along the bottom of the hero section */}
-      <div className="container sa-home-ticker-container">
-        <div className="sa-home-ticker-pill" role="region" aria-label="Devotional updates ticker">
-          <div className="sa-home-ticker-badge">
-            <Icon name="Radio" size={15} />
-            <strong>DEVOTIONAL UPDATES</strong>
-          </div>
-
-          <span className="sa-home-ticker-pipe">|</span>
-
-          <Link to={tickerUpdates[current].url} className="sa-home-ticker-text">
-            <span>{tickerUpdates[current].title}</span>
-            <span className="sa-ticker-hand">👉</span>
-          </Link>
-
-          <div className="sa-home-ticker-nav">
-            <button type="button" onClick={previous} aria-label="Previous devotional update">
-              <Icon name="ChevronLeft" size={15} />
-            </button>
-            <span className="sa-home-ticker-count">
-              {current + 1} / {tickerUpdates.length}
-            </span>
-            <button type="button" onClick={next} aria-label="Next devotional update">
-              <Icon name="ChevronRight" size={15} />
-            </button>
-          </div>
-
-          <Link to="/notifications" className="sa-home-ticker-viewall">
-            <span>View All Updates</span>
-            <Icon name="ArrowRight" size={14} />
-          </Link>
         </div>
       </div>
     </section>
