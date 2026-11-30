@@ -328,7 +328,6 @@ export default function LegalDocumentViewer({ activeKey = 'terms_conditions' }) 
   const [searchTerm, setSearchTerm] = useState('');
   const [activeSectionId, setActiveSectionId] = useState('');
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
   const tocListRef = useRef(null);
 
   const currentConfig = DOC_CONFIG[activeKey] || DOC_CONFIG.terms_conditions;
@@ -519,18 +518,6 @@ export default function LegalDocumentViewer({ activeKey = 'terms_conditions' }) 
     }
   }, [activeSectionId]);
 
-  const handleCopyLink = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2500);
-    }
-  };
-
-  const handlePrint = () => {
-    window.print();
-  };
-
   const formattedDate = docData?.updatedAt
     ? new Date(docData.updatedAt).toLocaleDateString('en-US', { day: '2-digit', month: 'long', year: 'numeric' })
     : '25 November 2026';
@@ -552,26 +539,6 @@ export default function LegalDocumentViewer({ activeKey = 'terms_conditions' }) 
           <span className="legal-banner-badge">
             <Icon name="ShieldCheck" size={14} /> {currentConfig.badge}
           </span>
-          <div className="legal-quick-actions">
-            <button
-              type="button"
-              className="legal-action-btn"
-              onClick={handleCopyLink}
-              title="Copy link to this document"
-            >
-              <Icon name={copiedLink ? 'Check' : 'Share2'} size={14} />
-              <span>{copiedLink ? 'Copied Link!' : 'Share'}</span>
-            </button>
-            <button
-              type="button"
-              className="legal-action-btn"
-              onClick={handlePrint}
-              title="Print official document"
-            >
-              <Icon name="Printer" size={14} />
-              <span>Print</span>
-            </button>
-          </div>
         </div>
 
         <h1 className="legal-banner-title">{currentConfig.title}</h1>
