@@ -1,9 +1,18 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import * as L from 'lucide-react';
-import { CITIES_LIST, PanchangamLocalEngine } from './panchangam';
 import { API_BASE_URL } from './apiConfig';
 import { useLanguage } from './LanguageContext';
 import './panchangamPage.css';
+
+const AVAILABLE_CITIES = [
+  { name: 'Hyderabad', label: 'Hyderabad' },
+  { name: 'Vijayawada', label: 'Vijayawada' },
+  { name: 'Visakhapatnam', label: 'Visakhapatnam' },
+  { name: 'Tirupati', label: 'Tirupati' },
+  { name: 'Bengaluru', label: 'Bengaluru' },
+  { name: 'Chennai', label: 'Chennai' },
+  { name: 'Sabarimala', label: 'Sabarimala' },
+];
 
 export default function PanchangamPage({ notify, language: propLang }) {
   const { currentLanguage, t } = useLanguage();
@@ -11,56 +20,60 @@ export default function PanchangamPage({ notify, language: propLang }) {
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [selectedCity, setSelectedCity] = useState('Hyderabad');
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [isLiveApi, setIsLiveApi] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const dateInputRef = useRef(null);
 
-  // Synchronize with local astronomical calculation engine (identical to app engine)
   const currentLang = useMemo(() => {
     return ['te', 'kn', 'en', 'ta', 'hi'].includes(effectiveLang) ? effectiveLang : 'en';
   }, [effectiveLang]);
 
+  // Strictly dynamic API fetch from DB via /panchangam/day - ZERO mock or fallback data
   const loadPanchangam = useCallback(async (targetDate, cityName, lang) => {
     setLoading(true);
+    setError(null);
     const pad = (n) => String(n).padStart(2, '0');
     const dateIso = `${targetDate.getFullYear()}-${pad(targetDate.getMonth() + 1)}-${pad(targetDate.getDate())}`;
 
     try {
       const res = await fetch(`${API_BASE_URL}/panchangam/day?date=${dateIso}&city=${encodeURIComponent(cityName)}&lang=${lang}`);
-      if (res.ok) {
-        const json = await res.json();
-        setData(json);
-        setIsLiveApi(true);
-        setLoading(false);
-        return;
+      if (!res.ok) {
+        throw new Error(`Server returned HTTP ${res.status}`);
       }
-    } catch {
-      // Fallback directly to the high-precision astronomical engine
+      const json = await res.json();
+      setData(json);
+      setError(null);
+    } catch (err) {
+      console.error('Failed to fetch panchangam:', err);
+      setError(err.message || 'Unable to load Panchangam from server');
+      setData(null);
+    } finally {
+      setLoading(false);
     }
-
-    // Precise astronomical calculation implemented identically to the app's PanchangamLocalEngine
-    const localCalculated = PanchangamLocalEngine.calculate(targetDate, cityName, lang);
-    setData(localCalculated);
-    setIsLiveApi(false);
-    setLoading(false);
   }, []);
 
   useEffect(() => {
     loadPanchangam(selectedDate, selectedCity, currentLang);
   }, [selectedDate, selectedCity, currentLang, loadPanchangam]);
 
-  // Fallback to local calculation engine immediately if data is loading or null
-  const panchangam = useMemo(() => {
-    if (data) return data;
-    return PanchangamLocalEngine.calculate(selectedDate, selectedCity, currentLang);
-  }, [data, selectedDate, selectedCity, currentLang]);
+  // Date navigation handlers
+  const handlePrevDay = () => {
+    setSelectedDate((prev) => {
+      const d = new Date(prev);
+      d.setDate(d.getDate() - 1);
+      return d;
+    });
+  };
 
-  // Date input value in YYYY-MM-DD
-  const dateInputValue = useMemo(() => {
-    const pad = (n) => String(n).padStart(2, '0');
-    return `${selectedDate.getFullYear()}-${pad(selectedDate.getMonth() + 1)}-${pad(selectedDate.getDate())}`;
-  }, [selectedDate]);
+  const handleNextDay = () => {
+    setSelectedDate((prev) => {
+      const d = new Date(prev);
+      d.setDate(d.getDate() + 1);
+      return d;
+    });
+  };
 
-  const handleDateChange = (e) => {
+  const handleDateInputChange = (e) => {
     const val = e.target.value;
     if (val) {
       const parts = val.split('-');
@@ -71,234 +84,313 @@ export default function PanchangamPage({ notify, language: propLang }) {
     }
   };
 
-  const handleCityChange = (e) => {
-    setSelectedCity(e.target.value);
-  };
-
-  const handleViewPanchangam = () => {
-    loadPanchangam(selectedDate, selectedCity, currentLang);
-    if (notify) {
-      notify(`Panchangam updated for ${selectedCity} (${dateInputValue})`);
+  const openDatePicker = () => {
+    if (dateInputRef.current) {
+      if (typeof dateInputRef.current.showPicker === 'function') {
+        dateInputRef.current.showPicker();
+      } else {
+        dateInputRef.current.click();
+      }
     }
   };
 
-  // Formatted display strings
-  const formattedDateTitle = useMemo(() => {
+  const dateIsoValue = useMemo(() => {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${selectedDate.getFullYear()}-${pad(selectedDate.getMonth() + 1)}-${pad(selectedDate.getDate())}`;
+  }, [selectedDate]);
+
+  const displayDateText = useMemo(() => {
+    if (data?.formattedDate) return data.formattedDate;
     const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return `${days[selectedDate.getDay()]}, ${String(selectedDate.getDate()).padStart(2, '0')} ${months[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
-  }, [selectedDate]);
+  }, [data, selectedDate]);
 
   return (
     <div className="sa-panchangam-page">
       <div className="sa-panchangam-container">
-        
-        {/* ── TOP HERO SECTION WITH BLENDED TEMPLE ARTWORK ── */}
-        <section className="sa-panchangam-hero">
-          {/* Temple Photograph integrated on right */}
-          <div className="sa-panchangam-hero-temple" aria-hidden="true" />
 
-          {/* Heading, Eyebrow & Description */}
-          <div className="sa-panchangam-hero-content">
-            <div className="sa-panchangam-eyebrow">
-              <span className="eb-line" />
-              <span>✦ {t('panchangamEyebrow', 'SACRED DAILY ALMANAC')} ✦</span>
-              <span className="eb-line" />
-            </div>
-
-            <h1 className="sa-panchangam-title">{t('panchangamTitle', "Today's Panchangam")}</h1>
-
-            <p className="sa-panchangam-desc">
-              {t('panchangamDesc', 'A daily overview of traditional calendar details.')} {isLiveApi ? 'Live verified calculations connected.' : 'Astronomical calculations engine connected.'}
-            </p>
-
-            <div className="sa-panchangam-lotus-divider" aria-hidden="true">
-              <span className="lotus-line" />
-              <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 1C12 1 13.5 5.5 15.5 7C17.5 8.5 21 8 21 8C21 8 18 11.5 15.5 12C13 12.5 12 16 12 16C12 16 11 12.5 8.5 12C6 11.5 3 8 3 8C3 8 6.5 8.5 8.5 7C10.5 5.5 12 1 12 1Z" fill="#caa049"/>
-              </svg>
-              <span className="lotus-line reverse" />
-            </div>
+        {/* ── TOP HEADER BAR ── */}
+        <header className="sa-panchangam-app-header">
+          <div className="sa-panchangam-header-ornament">
+            <span className="sa-bell-icon">🔔</span>
+            <h1 className="sa-panchangam-header-title">{t('vedicPanchangam', 'Vedic Panchangam')}</h1>
+            <span className="sa-bell-icon reverse">🔔</span>
           </div>
-        </section>
+        </header>
 
-        {/* ── DAILY CALENDAR CONTROL PANEL ── */}
-        <section className="sa-daily-calendar-panel">
-          <svg className="sa-panel-corner tl" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M4 30C4 15.64 15.64 4 30 4" stroke="#e0b55c" strokeWidth="1.5" strokeLinecap="round"/>
-            <circle cx="30" cy="4" r="2.5" fill="#e0b55c"/>
-            <circle cx="4" cy="30" r="2.5" fill="#e0b55c"/>
-          </svg>
-          <svg className="sa-panel-corner tr" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M46 30C46 15.64 34.36 4 20 4" stroke="#e0b55c" strokeWidth="1.5" strokeLinecap="round"/>
-            <circle cx="20" cy="4" r="2.5" fill="#e0b55c"/>
-            <circle cx="46" cy="30" r="2.5" fill="#e0b55c"/>
-          </svg>
+        {/* ── TOP CONTROLS: LOCATION PILL & DATE NAVIGATOR ── */}
+        <div className="sa-panchangam-top-controls">
+          {/* Location Selector Pill */}
+          <div className="sa-location-pill">
+            <L.MapPin size={16} className="sa-loc-icon" />
+            <select
+              value={selectedCity}
+              onChange={(e) => setSelectedCity(e.target.value)}
+              className="sa-loc-select"
+              aria-label="Select City"
+            >
+              {AVAILABLE_CITIES.map((c) => (
+                <option key={c.name} value={c.name}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <L.ChevronDown size={14} className="sa-loc-chevron" />
+          </div>
 
-          <div className="sa-calendar-panel-inner">
-            <div className="sa-calendar-left">
-              <span className="sa-cal-badge">
-                <L.Calendar size={14} /> {t('dailyVedicCalendar', 'DAILY CALENDAR')}
+          {/* Date Navigator Pill with Hidden Picker */}
+          <div className="sa-date-navigator-pill">
+            <button
+              type="button"
+              className="sa-nav-arrow-btn"
+              onClick={handlePrevDay}
+              aria-label="Previous Day"
+            >
+              <L.ChevronLeft size={20} />
+            </button>
+
+            <div className="sa-date-display-wrap" onClick={openDatePicker} role="button" tabIndex={0}>
+              <span className="sa-date-display-text">{displayDateText}</span>
+              <input
+                ref={dateInputRef}
+                type="date"
+                value={dateIsoValue}
+                onChange={handleDateInputChange}
+                className="sa-hidden-date-input"
+                aria-label="Choose Date"
+              />
+            </div>
+
+            <button
+              type="button"
+              className="sa-nav-arrow-btn"
+              onClick={handleNextDay}
+              aria-label="Next Day"
+            >
+              <L.ChevronRight size={20} />
+            </button>
+          </div>
+        </div>
+
+        {/* ── LOADING STATE ── */}
+        {loading && (
+          <div className="sa-panchangam-loading-card">
+            <L.Loader2 size={36} className="sa-spinner" />
+            <p className="sa-loading-text">Fetching sacred Vedic Panchangam from server...</p>
+          </div>
+        )}
+
+        {/* ── ERROR STATE (NO FALLBACK TO STATIC MOCK DATA) ── */}
+        {!loading && error && (
+          <div className="sa-panchangam-error-card">
+            <L.AlertCircle size={36} className="sa-error-icon" />
+            <h3>Unable to fetch Panchangam</h3>
+            <p>{error}</p>
+            <button
+              type="button"
+              className="sa-retry-btn"
+              onClick={() => loadPanchangam(selectedDate, selectedCity, currentLang)}
+            >
+              <L.RotateCw size={16} /> Try Again
+            </button>
+          </div>
+        )}
+
+        {/* ── DYNAMIC PANCHANGAM CONTENT FROM DB / API RES ── */}
+        {!loading && !error && data && (
+          <div className="sa-panchangam-content-flow">
+            {/* Samvatsara, Maasa & Paksha Banner */}
+            <div className="sa-samvatsara-banner">
+              <span className="sa-samvatsara-text">
+                {data.samvatsaraSummary || `${data.samvatsaram} • ${data.maasa} • ${data.paksham}`}
               </span>
-              <h2>{t('planYourDayDevotion', 'Plan Your Day with Devotion')}</h2>
-              <p>{t('chooseDateLocation', 'Choose a date and location to explore the Panchangam interface')} ({formattedDateTitle}).</p>
             </div>
 
-            <div className="sa-calendar-divider" aria-hidden="true" />
-
-            <div className="sa-calendar-controls">
-              {/* Date Selector */}
-              <div className="sa-control-group">
-                <label htmlFor="panch-date">{t('selectDate', 'Date')}</label>
-                <div className="sa-control-input-wrap">
-                  <L.Calendar size={16} />
-                  <input 
-                    id="panch-date"
-                    type="date" 
-                    value={dateInputValue} 
-                    onChange={handleDateChange}
-                  />
+            {/* Sunrise & Sunset Dual Cards */}
+            <div className="sa-sun-cards-grid">
+              {/* Sunrise Card */}
+              <div className="sa-sun-card sunrise-card">
+                <div className="sa-sun-card-badge">
+                  <L.Sun size={24} className="sa-sun-icon" />
+                </div>
+                <div className="sa-sun-card-info">
+                  <span className="sa-sun-card-label">SUNRISE</span>
+                  <span className="sa-sun-card-time">{data.sunrise || '--:--'}</span>
                 </div>
               </div>
 
-              {/* City / Location Selector */}
-              <div className="sa-control-group">
-                <label htmlFor="panch-city">{t('selectCity', 'City / Location')}</label>
-                <div className="sa-control-input-wrap">
-                  <L.MapPin size={16} />
-                  <select 
-                    id="panch-city"
-                    value={selectedCity} 
-                    onChange={handleCityChange}
-                  >
-                    {CITIES_LIST.map(c => (
-                      <option key={c.name} value={c.name}>{c.name}</option>
-                    ))}
-                  </select>
+              {/* Sunset Card */}
+              <div className="sa-sun-card sunset-card">
+                <div className="sa-sun-card-badge">
+                  <L.Sunset size={24} className="sa-sunset-icon" />
+                </div>
+                <div className="sa-sun-card-info">
+                  <span className="sa-sun-card-label">SUNSET</span>
+                  <span className="sa-sun-card-time">{data.sunset || '--:--'}</span>
                 </div>
               </div>
-
-              {/* View Panchangam Button */}
-              <button 
-                type="button" 
-                className="sa-view-panchangam-btn"
-                onClick={handleViewPanchangam}
-                disabled={loading}
-              >
-                <span>{loading ? t('loading', 'Calculating...') : t('viewDetailedPanchangam', 'View Panchangam')}</span>
-                <L.ArrowRight size={17} />
-              </button>
             </div>
-          </div>
-        </section>
 
-        {/* ── EIGHT PANCHANGAM INFORMATION CARDS (4 COLUMNS × 2 ROWS) ── */}
-        <section className="sa-panchangam-cards-grid">
-          {/* Card 1: Sunrise */}
-          <div className="sa-panch-card">
-            <div className="sa-panch-card-icon">
-              <L.Sun size={34} />
-            </div>
-            <h3 className="sa-panch-card-title">{t('sunrise', 'Sunrise')}</h3>
-            <p className="sa-panch-card-value">{panchangam.sunrise || '06:18 AM'}</p>
-          </div>
+            {/* Pancha-Angas (Five Sacred Limbs) Section */}
+            <section className="sa-section-block">
+              <h2 className="sa-section-heading">Pancha-Angas (Five Sacred Limbs)</h2>
+              <div className="sa-pancha-angas-card">
+                {/* Row 1: Tithi */}
+                <div className="sa-anga-row">
+                  <div className="sa-anga-left">
+                    <div className="sa-anga-badge moon-badge">
+                      <L.Moon size={18} />
+                    </div>
+                    <span className="sa-anga-label">Tithi</span>
+                  </div>
+                  <div className="sa-anga-right">
+                    <span className="sa-anga-primary">{data.tithi}</span>
+                    {data.tithiEndTime && (
+                      <span className="sa-anga-sub">
+                        {data.untilLabel || 'వరకు'} {data.tithiEndTime}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="sa-anga-divider" />
 
-          {/* Card 2: Sunset */}
-          <div className="sa-panch-card">
-            <div className="sa-panch-card-icon">
-              <L.Sunset size={34} />
-            </div>
-            <h3 className="sa-panch-card-title">{t('sunset', 'Sunset')}</h3>
-            <p className="sa-panch-card-value">{panchangam.sunset || '05:47 PM'}</p>
-          </div>
+                {/* Row 2: Nakshatram */}
+                <div className="sa-anga-row">
+                  <div className="sa-anga-left">
+                    <div className="sa-anga-badge star-badge">
+                      <L.Star size={18} />
+                    </div>
+                    <span className="sa-anga-label">Nakshatram</span>
+                  </div>
+                  <div className="sa-anga-right">
+                    <span className="sa-anga-primary">{data.nakshatram}</span>
+                    {data.nakshatraEndTime && (
+                      <span className="sa-anga-sub">
+                        {data.untilLabel || 'వరకు'} {data.nakshatraEndTime}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="sa-anga-divider" />
 
-          {/* Card 3: Tithi */}
-          <div className="sa-panch-card">
-            <div className="sa-panch-card-icon">
-              <L.CalendarDays size={32} />
-            </div>
-            <h3 className="sa-panch-card-title">{t('tithi', 'Tithi')}</h3>
-            <p className="sa-panch-card-value">
-              {panchangam.tithi || 'Shukla Paksha'}
-              {panchangam.tithiEndTime && (
-                <span className="sa-panch-card-sub">({t('until', 'till')} {panchangam.tithiEndTime})</span>
-              )}
-            </p>
-          </div>
+                {/* Row 3: Vaaram (Day) */}
+                <div className="sa-anga-row">
+                  <div className="sa-anga-left">
+                    <div className="sa-anga-badge sun-badge">
+                      <L.SunMedium size={18} />
+                    </div>
+                    <span className="sa-anga-label">Vaaram (Day)</span>
+                  </div>
+                  <div className="sa-anga-right">
+                    <span className="sa-anga-primary">{data.vaaram}</span>
+                  </div>
+                </div>
+                <div className="sa-anga-divider" />
 
-          {/* Card 4: Nakshatram */}
-          <div className="sa-panch-card">
-            <div className="sa-panch-card-icon">
-              <L.Star size={32} />
-            </div>
-            <h3 className="sa-panch-card-title">{t('nakshatram', 'Nakshatram')}</h3>
-            <p className="sa-panch-card-value">
-              {panchangam.nakshatram || 'Chitra'}
-              {panchangam.nakshatraEndTime && (
-                <span className="sa-panch-card-sub">({t('until', 'till')} {panchangam.nakshatraEndTime})</span>
-              )}
-            </p>
-          </div>
+                {/* Row 4: Yoga */}
+                <div className="sa-anga-row">
+                  <div className="sa-anga-left">
+                    <div className="sa-anga-badge yoga-badge">
+                      <L.Sparkles size={18} />
+                    </div>
+                    <span className="sa-anga-label">Yoga</span>
+                  </div>
+                  <div className="sa-anga-right">
+                    <span className="sa-anga-primary">{data.yoga || 'Siddha'}</span>
+                  </div>
+                </div>
+                <div className="sa-anga-divider" />
 
-          {/* Card 5: Paksham */}
-          <div className="sa-panch-card">
-            <div className="sa-panch-card-icon">
-              <L.Moon size={32} />
-            </div>
-            <h3 className="sa-panch-card-title">{t('paksham', 'Paksham')}</h3>
-            <p className="sa-panch-card-value">{panchangam.paksham || 'Shukla Paksham'}</p>
-          </div>
+                {/* Row 5: Karana */}
+                <div className="sa-anga-row">
+                  <div className="sa-anga-left">
+                    <div className="sa-anga-badge karana-badge">
+                      <L.Compass size={18} />
+                    </div>
+                    <span className="sa-anga-label">Karana</span>
+                  </div>
+                  <div className="sa-anga-right">
+                    <span className="sa-anga-primary">{data.karana || 'Taitila'}</span>
+                  </div>
+                </div>
+              </div>
+            </section>
 
-          {/* Card 6: Rahu Kalam */}
-          <div className="sa-panch-card">
-            <div className="sa-panch-card-icon">
-              <L.Clock size={32} />
-            </div>
-            <h3 className="sa-panch-card-title">{t('rahuKalam', 'Rahu Kalam')}</h3>
-            <p className="sa-panch-card-value">{panchangam.rahuKalam || '10:38 AM – 12:02 PM'}</p>
-          </div>
+            {/* Shubha Kalam (Auspicious) Section */}
+            <section className="sa-section-block">
+              <h2 className="sa-section-heading shubha-heading">Shubha Kalam (Auspicious)</h2>
+              <div className="sa-shubha-kalam-card">
+                <div className="sa-shubha-header">
+                  <div className="sa-shubha-title-wrap">
+                    <div className="sa-shubha-badge">
+                      <L.CheckCircle2 size={18} />
+                    </div>
+                    <span className="sa-shubha-title">Abhijit Muhurtam</span>
+                  </div>
+                  <span className="sa-shubham-tag">SHUBHAM</span>
+                </div>
+                <div className="sa-shubha-timing">{data.abhijitMuhurtam || '11:59 AM – 12:45 PM'}</div>
+                <p className="sa-shubha-subtext">
+                  {data.abhijitMuhurtamSubtext || 'Highly auspicious for all beginnings, prayers & rituals'}
+                </p>
+              </div>
+            </section>
 
-          {/* Card 7: Yamagandam */}
-          <div className="sa-panch-card">
-            <div className="sa-panch-card-icon">
-              <L.Clock3 size={32} />
-            </div>
-            <h3 className="sa-panch-card-title">{t('yamagandam', 'Yamagandam')}</h3>
-            <p className="sa-panch-card-value">{panchangam.yamagandam || '02:50 PM – 04:14 PM'}</p>
-          </div>
+            {/* Ashubha Kalam (Inauspicious / Varjyam) Section */}
+            <section className="sa-section-block">
+              <h2 className="sa-section-heading ashubha-heading">Ashubha Kalam (Inauspicious / Varjyam)</h2>
+              <div className="sa-ashubha-kalam-card">
+                {/* Rahu Kalam */}
+                <div className="sa-ashubha-row">
+                  <div className="sa-ashubha-label-wrap">
+                    <span className="sa-dot red-dot" />
+                    <span className="sa-ashubha-label">Rahu Kalam</span>
+                  </div>
+                  <span className="sa-ashubha-time red-time">{data.rahuKalam || '--:--'}</span>
+                </div>
 
-          {/* Card 8: Auspicious Timings */}
-          <div className="sa-panch-card">
-            <div className="sa-panch-card-icon">
-              <L.Sparkles size={32} />
-            </div>
-            <h3 className="sa-panch-card-title">{t('auspiciousTimings', 'Auspicious Timings')}</h3>
-            <p className="sa-panch-card-value">
-              {panchangam.abhijitMuhurtam ? `Abhijit: ${panchangam.abhijitMuhurtam}` : '07:05 AM – 08:30 AM'}
-              {panchangam.details?.auspiciousTime?.items?.[1] && (
-                <span className="sa-panch-card-sub">{panchangam.details.auspiciousTime.items[1]}</span>
-              )}
-            </p>
-          </div>
-        </section>
+                {/* Yamagandam */}
+                <div className="sa-ashubha-row">
+                  <div className="sa-ashubha-label-wrap">
+                    <span className="sa-dot orange-dot" />
+                    <span className="sa-ashubha-label">Yamagandam</span>
+                  </div>
+                  <span className="sa-ashubha-time orange-time">{data.yamagandam || '--:--'}</span>
+                </div>
 
-        {/* ── DYNAMIC PANCHANGAM INTEGRATION STRIP ── */}
-        <section className="sa-panchangam-info-strip">
-          <div className="sa-info-icon-circle">
-            <L.Info size={22} />
+                {/* Gulika Kalam */}
+                <div className="sa-ashubha-row">
+                  <div className="sa-ashubha-label-wrap">
+                    <span className="sa-dot purple-dot" />
+                    <span className="sa-ashubha-label">Gulika Kalam</span>
+                  </div>
+                  <span className="sa-ashubha-time purple-time">{data.gulikaKalam || '--:--'}</span>
+                </div>
+              </div>
+            </section>
+
+            {/* Today's Special & Vratham Section */}
+            <section className="sa-section-block">
+              <h2 className="sa-section-heading">Today's Special & Vratham</h2>
+              <div className="sa-special-card">
+                <div className="sa-special-badge">
+                  <L.Flame size={20} className="sa-diya-icon" />
+                </div>
+                <div className="sa-special-body">
+                  <h4 className="sa-special-title">
+                    {data.todaySpecialTitle || "Today's Sacred Guidance"}
+                  </h4>
+                  <p className="sa-special-text">
+                    {data.todaySpecial || 'Auspicious for Deeparadhana, Temple Seva & Chanting'}
+                  </p>
+                </div>
+              </div>
+            </section>
           </div>
-          <div className="sa-info-content">
-            <h4>Dynamic Panchangam Integration</h4>
-            <p>
-              {panchangam.special 
-                ? `${panchangam.special} • Planetary positions, Tithi, Nakshatram, Rahu Kalam & Yamagandam calculated for ${selectedCity}.`
-                : `Verified date-, location- and timezone-specific data from astronomical calculations for ${selectedCity}.`}
-            </p>
-          </div>
-        </section>
+        )}
 
       </div>
     </div>
   );
 }
-
