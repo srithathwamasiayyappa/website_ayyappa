@@ -28,7 +28,7 @@ export default function NotificationsPage({ notify, onUnreadChange }) {
         const parsed = JSON.parse(stored);
         if (parsed?.id) return parsed.id;
       }
-    } catch {}
+    } catch { }
     return null;
   };
 
@@ -127,10 +127,28 @@ export default function NotificationsPage({ notify, onUnreadChange }) {
           method: 'PATCH',
           headers: { 'x-user-id': String(activeUserId) },
         });
-      } catch {}
+      } catch { }
     }
-    if (item.destination || item.linkUrl) {
-      navigate(item.destination || item.linkUrl);
+    const raw = item.destination || item.linkUrl;
+    if (raw) {
+      const map = {
+        panchangam: '/panchangam',
+        festivals: '/festivals',
+        temples: '/temples',
+        'pooja-vidhanam': '/categories/pooja-vidhanam',
+        stotras: '/categories/stotras',
+        slokas: '/categories/slokas',
+        bhajans_songs: '/categories/bhajans',
+        donations: '/donations',
+        'live-streams': '/live-streams',
+        notifications: '/notifications',
+      };
+      const key = String(raw).replace(/^app:\/\//, '').replace(/^\//, '');
+      if (String(raw).startsWith('http')) {
+        window.open(raw, '_blank', 'noopener,noreferrer');
+      } else {
+        navigate(map[key] || (String(raw).startsWith('/') ? raw : `/${key}`));
+      }
     }
   };
 
@@ -142,7 +160,7 @@ export default function NotificationsPage({ notify, onUnreadChange }) {
           method: 'PATCH',
           headers: { 'x-user-id': String(activeUserId) },
         });
-      } catch {}
+      } catch { }
     }
     if (notify) {
       notify('All devotional notifications marked as read.');

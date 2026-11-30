@@ -65,6 +65,29 @@ function App() {
   const [reg, setReg] = useState(false);
   const [filter, setFilter] = useState('All');
   const [showAppDownloadModal, setShowAppDownloadModal] = useState(false);
+  const [flashUpdate, setFlashUpdate] = useState(null);
+
+  useEffect(() => {
+    if (!logged || !profile?.id) {
+      setFlashUpdate(null);
+      return;
+    }
+    const roleParam = profile?.role === 'DHARMA_KARTHA' ? 'DHARMA_KARTHA' : 'CUSTOMER';
+    fetch(`${API_BASE_URL}/notifications/flash?userId=${profile.id}&role=${roleParam}`, {
+      headers: { 'x-user-id': String(profile.id) },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.enabled && data?.flash) {
+          const dismissed = localStorage.getItem('sa-dismissed-flash-id');
+          if (dismissed && Number(dismissed) === Number(data.flash.id)) return;
+          setFlashUpdate(data.flash);
+        } else {
+          setFlashUpdate(null);
+        }
+      })
+      .catch(() => {});
+  }, [logged, profile?.id, profile?.devotionalUpdatesEnabled, profile?.role]);
 
   // Dynamic Branding (Logo, Title, Tagline, Store Links) fetched from MySQL via API
   const [appBrand, setAppBrand] = useState({
@@ -1722,6 +1745,7 @@ function App() {
                   profileImageUrl: profile?.profileImageUrl || profile?.avatarUrl,
                   avatarUrl: profile?.profileImageUrl || profile?.avatarUrl,
                   address: profile?.addressLine || profile?.address,
+                  devotionalUpdatesEnabled: profile?.devotionalUpdatesEnabled !== false,
                 }),
               });
               const data = await res.json();
@@ -1768,12 +1792,86 @@ function App() {
       )}
       {path === '/terms' && <TermsPage />}
       {path === '/privacy' && <PrivacyPolicyPage />}
-      {path === '/refund-policy' && <RefundPolicyPage />}
+      {(path === '/refund-policy' || path === '/refund') && <RefundPolicyPage />}
       {path === '/about' && <AboutPage />}
       {path === '/contact' && <ContactPage notify={notify} />}
       {path === '/help-center' && <ContactPage notify={notify} />}
       {path === '/add-mandir' && <AddMandirPage notify={notify} />}
       {path === '/logout' && <div className="modal-scrim"><div className="logout-modal"><div className="logout-icon"><Icon name="LogOut" size={27} /></div><h2>Logout from Saranam Ayyappa?</h2><p>Are you sure you want to sign out from your devotional account?</p><div><Button to="/profile" variant="outline">Cancel</Button><Button onClick={() => { setLogged(false); notify('Logged out successfully'); navigate('/login') }}>Logout</Button></div></div></div>}
+      {flashUpdate && (
+        <div className="modal-scrim" style={{ zIndex: 1200 }}>
+          <div
+            style={{
+              background: 'linear-gradient(145deg, #0D3025, #173D32)',
+              border: '2px solid #DFA62E',
+              borderRadius: 18,
+              padding: 24,
+              maxWidth: 440,
+              width: '92%',
+              color: '#FFFDF8',
+              boxShadow: '0 16px 40px rgba(0,0,0,0.45)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, color: '#F5CF78', letterSpacing: 0.8, textTransform: 'uppercase' }}>
+                ✦ {(flashUpdate.category || 'LATEST UPDATE').toUpperCase()} ✦
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem('sa-dismissed-flash-id', String(flashUpdate.id));
+                  setFlashUpdate(null);
+                }}
+                style={{ background: 'rgba(255,255,255,0.12)', border: 'none', color: '#FFF', borderRadius: 99, width: 28, height: 28, cursor: 'pointer' }}
+              >
+                ✕
+              </button>
+            </div>
+            <h3 style={{ margin: '0 0 8px', fontSize: 19, color: '#FFFDF8' }}>{flashUpdate.title}</h3>
+            <p style={{ margin: '0 0 18px', fontSize: 14, lineHeight: 1.6, color: '#D7E6DF' }}>{flashUpdate.message}</p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem('sa-dismissed-flash-id', String(flashUpdate.id));
+                  setFlashUpdate(null);
+                }}
+                style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.3)', color: '#E5EFEA', borderRadius: 10, padding: '8px 14px', cursor: 'pointer', fontWeight: 600 }}
+              >
+                Close
+              </button>
+              {(flashUpdate.deepLinkScreen || flashUpdate.deepLinkUrl) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.setItem('sa-dismissed-flash-id', String(flashUpdate.id));
+                    const raw = flashUpdate.deepLinkUrl || flashUpdate.deepLinkScreen || '';
+                    setFlashUpdate(null);
+                    const map = {
+                      panchangam: '/panchangam',
+                      festivals: '/festivals',
+                      temples: '/temples',
+                      'pooja-vidhanam': '/categories/pooja-vidhanam',
+                      stotras: '/categories/stotras',
+                      slokas: '/categories/slokas',
+                      bhajans_songs: '/categories/bhajans',
+                      donations: '/donations',
+                      'live-streams': '/live-streams',
+                      notifications: '/notifications',
+                    };
+                    const key = raw.replace(/^app:\/\//, '').replace(/^\//, '');
+                    if (raw.startsWith('http')) window.open(raw, '_blank', 'noopener,noreferrer');
+                    else navigate(map[key] || (raw.startsWith('/') ? raw : `/${key}`));
+                  }}
+                  style={{ background: '#DFA62E', border: 'none', color: '#0C251E', borderRadius: 10, padding: '8px 16px', cursor: 'pointer', fontWeight: 700 }}
+                >
+                  {flashUpdate.deepLinkTitle || 'Explore Now →'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
     {!onboarding && !isRolePage && <Footer notify={notify} brand={appBrand} />}
     {!onboarding && !isRolePage && (
@@ -2235,6 +2333,33 @@ function ProfileForm({ profile, setProfile, onSave, action }) {
         </label>
 
         <label className="wide">Address<input value={profile.address || profile.addressLine || ''} onChange={e => update('address', e.target.value)} placeholder="Door number, locality, city" /></label>
+
+        <label className="wide" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', border: '1px solid #E2D0A8', borderRadius: 12, background: '#FAF6ED', cursor: 'pointer' }}>
+          <div>
+            <strong style={{ display: 'block', color: '#173D32' }}>Receive Latest Updates</strong>
+            <span style={{ fontSize: 12, color: '#57746B' }}>Panchangam, Festivals, Sevas & Flash Notifications</span>
+          </div>
+          <input
+            type="checkbox"
+            checked={profile.devotionalUpdatesEnabled !== false}
+            onChange={async (e) => {
+              const checked = e.target.checked;
+              update('devotionalUpdatesEnabled', checked);
+              if (profile?.id) {
+                try {
+                  await fetch(`${API_BASE_URL}/users/me/preferences?userId=${profile.id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', 'x-user-id': String(profile.id) },
+                    body: JSON.stringify({ devotionalUpdatesEnabled: checked }),
+                  });
+                  const saved = JSON.parse(localStorage.getItem('sa-profile') || '{}');
+                  localStorage.setItem('sa-profile', JSON.stringify({ ...saved, devotionalUpdatesEnabled: checked }));
+                } catch {}
+              }
+            }}
+            style={{ width: 20, height: 20, accentColor: '#173D32', cursor: 'pointer' }}
+          />
+        </label>
       </div>
 
       <div className="form-footer">
