@@ -952,53 +952,58 @@ export default function PoojaListingPage({ category: categoryProp }) {
               </div>
             </div>
 
-            {/* Clean Devotional Subcategories Listing */}
-            <div className="sa-pooja-clean-list">
+            {/* Clean Devotional Subcategories Listing - 4 Cards per Row */}
+            <div className="sa-subcat-grid sa-pooja-clean-list">
               {filteredList.map((item) => (
                 <Link
                   key={item.id}
                   to={`/subcategory-detail?id=${item.id}&god=${item.deityId}&category=${activeCategory}`}
-                  className="sa-pooja-list-item"
+                  className="sa-subcat-card sa-pooja-list-item"
                 >
-                  <div className="sa-pooja-list-main">
-                    {/* Left: God Avatar / Sacred Thumbnail */}
-                    <div className="sa-pooja-god-thumb">
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        loading="lazy"
-                        onError={(e) => { e.target.src = '/images/hero-deity.jpg'; }}
-                      />
-                    </div>
+                  {/* Top Image Banner with Deity and Category Badges */}
+                  <div className="sa-subcat-card-media">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      className="sa-subcat-card-img"
+                      onError={(e) => { e.target.src = '/images/hero-deity.jpg'; }}
+                    />
+                    <div className="sa-subcat-card-gradient" />
 
-                    {/* Middle: Title, Subtitle, Deity Tag, Duration & Difficulty Badge */}
-                    <div className="sa-pooja-item-info">
-                      <div className="sa-pooja-item-title-row">
-                        <h2 className="sa-pooja-item-title">{item.title}</h2>
-                        {item.deityName && (
-                          <span className="sa-pooja-item-deity-pill">
-                            {item.deityName}
-                          </span>
-                        )}
-                        <span className={`sa-pooja-item-badge ${item.badgeClass}`}>
-                          {item.badge}
-                        </span>
-                      </div>
-                      <p className="sa-pooja-item-desc">{item.desc}</p>
-                    </div>
+                    {/* Deity Pill */}
+                    {item.deityName && (
+                      <span className="sa-subcat-deity-pill">
+                        <span className="sa-subcat-deity-dot">🕉️</span>
+                        <span>{item.deityName}</span>
+                      </span>
+                    )}
+
+                    {/* Category/Level Badge */}
+                    {item.badge && (
+                      <span className={`sa-subcat-badge ${item.badgeClass || ''}`}>
+                        {item.badge}
+                      </span>
+                    )}
                   </div>
 
-                  {/* Right: Duration & View Complete Details Button */}
-                  <div className="sa-pooja-list-side">
-                    <div className="sa-pooja-item-time">
-                      <Icon name="Clock" size={14} className="sa-pooja-time-icon" />
-                      <span>{item.duration}</span>
-                    </div>
+                  {/* Card Content: Title, Description & Footer */}
+                  <div className="sa-subcat-card-content">
+                    <h3 className="sa-subcat-card-title">{item.title}</h3>
+                    <p className="sa-subcat-card-desc">{item.desc}</p>
 
-                    <span className="sa-pooja-btn-view">
-                      <span>View Details</span>
-                      <Icon name="ArrowRight" size={14} />
-                    </span>
+                    {/* Card Footer: Duration & View Details CTA */}
+                    <div className="sa-subcat-card-footer">
+                      <div className="sa-subcat-card-time">
+                        <Icon name="Clock" size={13} className="sa-subcat-time-icon" />
+                        <span>{item.duration}</span>
+                      </div>
+
+                      <span className="sa-subcat-card-cta">
+                        <span>View Details</span>
+                        <Icon name="ArrowRight" size={13} />
+                      </span>
+                    </div>
                   </div>
                 </Link>
               ))}
