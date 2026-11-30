@@ -15,19 +15,14 @@ const Icon = ({ name = 'Sparkles', size = 20, ...props }) => {
 // Dedicated artwork mappings for categories services
 const categoryArtworkMap = {
   pooja: '/images/categories/art-pooja-trans.png',
-  ashtothram: '/images/categories/art-ashtothram-trans.png',
+  'pooja-vidhanam': '/images/categories/art-pooja-trans.png',
   stotras: '/images/categories/art-stotras-trans.png',
+  'divine-stotras': '/images/categories/art-stotras-trans.png',
   slokas: '/images/categories/art-slokas-trans.png',
+  'daily-slokas': '/images/categories/art-slokas-trans.png',
   bhajans: '/images/categories/art-bhajans-trans.png',
   songs: '/images/categories/art-bhajans-trans.png',
-  harathis: '/images/categories/art-harathis-trans.png',
-  live: '/images/categories/art-live-trans.png',
-  'live-streams': '/images/categories/art-live-trans.png',
-  panchangam: '/images/categories/art-panchangam-trans.png',
-  festivals: '/images/categories/art-stotras-trans.png',
-  temples: '/images/categories/art-temples-trans.png',
-  donations: '/images/categories/art-donations-trans.png',
-  food: '/images/categories/art-food-trans.png',
+  'bhajans-songs': '/images/categories/art-bhajans-trans.png',
 };
 
 // Localized titles & subtitles across all 5 database languages

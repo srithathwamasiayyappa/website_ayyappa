@@ -416,21 +416,21 @@ function ServicesSection() {
   }, [search, currentLanguage]);
 
   const categoryFilters = [
-    { id: "all", label: `${t('all', 'All Services')} (${servicesData.length})` },
-    { id: "rituals", label: "Rituals / పూజలు" },
-    { id: "chants", label: "Chants / స్తోత్రాలు" },
-    { id: "temples", label: "Temples / క్షేత్రాలు" },
-    { id: "seva", label: "Seva / సేవలు" },
+    { id: "all", label: `${t('all', 'All Categories')} (${servicesData.length})` },
+    { id: "pooja", label: "Pooja Vidhanam / పూజలు" },
+    { id: "stotras", label: "Divine Stotras / స్తోత్రాలు" },
+    { id: "slokas", label: "Daily Slokas / శ్లోకాలు" },
+    { id: "songs", label: "Bhajans & Songs / భజనలు" },
   ];
 
   // Category mapping based on database services data
   const isMatchCategory = (service, cat) => {
     if (cat === "all") return true;
-    const sid = service.id || service.serviceId;
-    if (cat === "rituals") return sid === "pooja";
-    if (cat === "chants") return ["ashtothram", "stotras", "slokas", "bhajans", "harathis"].includes(sid);
-    if (cat === "temples") return ["live", "temples"].includes(sid);
-    if (cat === "seva") return ["donations", "food"].includes(sid);
+    const sid = (service.id || service.serviceId || '').toLowerCase();
+    if (cat === "pooja") return sid === "pooja" || sid === "pooja-vidhanam";
+    if (cat === "stotras") return sid === "stotras" || sid === "divine-stotras";
+    if (cat === "slokas") return sid === "slokas" || sid === "daily-slokas";
+    if (cat === "songs") return sid === "songs" || sid === "bhajans" || sid === "bhajans-songs";
     return true;
   };
 

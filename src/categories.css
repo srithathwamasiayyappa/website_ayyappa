@@ -333,7 +333,7 @@
 /* 5. Category Grid (3 columns, 4 rows: 3-3-3-2) */
 .sa-cat-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px 20px;
 }
 
