@@ -95,7 +95,20 @@ export default function AuthPage({
 
       const checkData = await checkRes.json();
 
-      // Case 1: Devotee account is suspended
+      // Case 1: Devotee account has pending deletion request, is deactivated, or is suspended
+      if (
+        checkData.isDeletionRequested ||
+        checkData.isDeleted ||
+        ['DELETION_REQUESTED', 'DEACTIVATED'].includes(checkData.navigationAction)
+      ) {
+        setIsSubmitting(false);
+        return notify(
+          checkData.message ||
+            'Your account has a pending deletion request or is deactivated. Please contact support@saranamayyappa.in.',
+          'error'
+        );
+      }
+
       if (checkData.isSuspended) {
         setIsSubmitting(false);
         return notify(checkData.message || 'Your devotee account is currently suspended. Please contact temple administration.', 'error');
@@ -315,6 +328,24 @@ export default function AuthPage({
 
         {/* RIGHT AUTHENTICATION CARD */}
         <div className="sa-auth-form-card">
+          <a
+            className="sa-auth-support-btn"
+            href="mailto:support@saranamayyappa.in?subject=Account%20Support%20-%20Saranam%20Ayyappa"
+            title="Email Support (support@saranamayyappa.in)"
+            aria-label="Email Support"
+          >
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5" stroke="#ffffff" strokeWidth="1.9" />
+              <path
+                d="M9.75 9.25C9.75 8.00736 10.7574 7 12 7C13.2426 7 14.25 8.00736 14.25 9.25C14.25 10.2203 13.6358 11.0472 12.7751 11.364C12.3132 11.534 12 11.9693 12 12.4615V13.25"
+                stroke="#ffffff"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+              />
+              <circle cx="12" cy="16.25" r="1.15" fill="#ffffff" />
+            </svg>
+            <span>Support</span>
+          </a>
           {/* Subtle Decorative Flourishes */}
           <svg className="sa-auth-flourish tl" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M4 35C4 17.8792 17.8792 4 35 4" stroke="#cfa652" strokeWidth="1.5" strokeLinecap="round" />

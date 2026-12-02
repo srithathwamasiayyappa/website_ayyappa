@@ -68,6 +68,47 @@ function App() {
   const [showAppDownloadModal, setShowAppDownloadModal] = useState(false);
   const [flashUpdate, setFlashUpdate] = useState(null);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const impersonateToken = params.get('impersonate');
+    if (!impersonateToken) return;
+
+    params.delete('impersonate');
+    const cleanSearch = params.toString();
+    window.history.replaceState({}, '', `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}`);
+
+    fetch(`${API_BASE_URL}/auth/impersonate-exchange`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: impersonateToken }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && data?.user) {
+          const u = data.user;
+          const nextProfile = {
+            id: u.id,
+            name: u.fullName || 'Devotee',
+            email: u.email || '',
+            mobile: u.phoneNumber || '',
+            role: u.role || 'CUSTOMER',
+            preferredLang: u.preferredLang || 'te',
+          };
+          setProfile(nextProfile);
+          setLogged(true);
+          if (u.phoneNumber) setPhone(String(u.phoneNumber).slice(-10));
+          localStorage.setItem('sa-profile', JSON.stringify(nextProfile));
+          localStorage.setItem('sa-logged', 'true');
+          if (u.role === 'DHARMA_KARTHA') {
+            navigate('/dharma-kartha', { replace: true });
+          } else {
+            navigate('/', { replace: true });
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Automatically prompt user for exact location upon visiting the website
   useEffect(() => {
     if (!localStorage.getItem('sa-user-location') && typeof navigator !== 'undefined' && navigator.geolocation) {
