@@ -5,6 +5,7 @@ import { API_BASE_URL } from "./apiConfig";
 import { temples, image, services } from "./data";
 import { useLanguage } from "./LanguageContext";
 import { PanchangamLocalEngine } from "./panchangam";
+import { dedupeServices } from "./utils/dedupeServices";
 import "./home.css";
 
 const Icon = ({ name, size = 20, ...props }) => {
@@ -393,7 +394,7 @@ function ServicesSection() {
           const result = await res.json();
           if (isMounted) {
             if (result && Array.isArray(result.data)) {
-              setServicesData(result.data);
+              setServicesData(dedupeServices(result.data));
             } else {
               setServicesData([]);
             }

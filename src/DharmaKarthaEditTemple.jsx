@@ -1,8 +1,10 @@
+import { websiteAuthorizedFetch } from './apiClient';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import * as L from 'lucide-react';
 import { API_BASE_URL } from './apiConfig';
 import ProfilePortalLayout from './ProfilePortalLayout';
+import DharmaKarthaM2Panels from './DharmaKarthaM2Panels';
 import './contactPage.css';
 import './dharmaKarthaDashboard.css';
 
@@ -261,7 +263,6 @@ export default function DharmaKarthaEditTemple({ notify, profile }) {
         method: 'PATCH',
         headers: { 
           'Content-Type': 'application/json',
-          'x-user-id': String(getUserId())
         },
         body: JSON.stringify(formData),
       });
@@ -291,7 +292,6 @@ export default function DharmaKarthaEditTemple({ notify, profile }) {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'x-user-id': String(getUserId())
         },
         body: JSON.stringify({ reason: deleteReason }),
       });
@@ -1022,6 +1022,8 @@ export default function DharmaKarthaEditTemple({ notify, profile }) {
             </div>
           </div>
         )}
+
+        {id && <DharmaKarthaM2Panels templeId={id} notify={notify} />}
 
     </ProfilePortalLayout>
   );

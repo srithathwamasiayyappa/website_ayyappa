@@ -330,7 +330,7 @@
   color: #a46014;
 }
 
-/* 5. Category Grid (3 columns, 4 rows: 3-3-3-2) */
+/* 5. Category Grid */
 .sa-cat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -358,29 +358,6 @@
   border-color: #d4ae60;
   box-shadow: 0 8px 22px rgba(180, 130, 40, 0.16);
   background: #fffdf8;
-}
-
-/* Row 4 centering: Last 2 cards (Donations & Food Donation) centered horizontally */
-.sa-cat-card:nth-child(10) {
-  grid-column: 1 / 2;
-}
-
-@media (min-width: 992px) {
-  /* Offset 10th card by half column */
-  .sa-cat-card:nth-child(10) {
-    grid-column: 1 / 2;
-    transform: translateX(50%);
-  }
-  .sa-cat-card:nth-child(10):hover {
-    transform: translate(50%, -3px);
-  }
-  .sa-cat-card:nth-child(11) {
-    grid-column: 2 / 3;
-    transform: translateX(50%);
-  }
-  .sa-cat-card:nth-child(11):hover {
-    transform: translate(50%, -3px);
-  }
 }
 
 /* Medallion Icon on Left */

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as L from 'lucide-react';
 import { useLanguage } from './LanguageContext';
+import { getM4M6Text } from './m4m6Translations';
 import './dharmaKarthaDashboard.css';
 
 const Icon = ({ name = 'Sparkles', size = 18, ...props }) => {
@@ -10,7 +11,7 @@ const Icon = ({ name = 'Sparkles', size = 18, ...props }) => {
 };
 
 export default function ProfileSidebar({ profile: propProfile, god = 'Lord Ayyappa' }) {
-  const { t } = useLanguage();
+  const { t, currentLanguage } = useLanguage();
   const location = useLocation();
   const currentPath = location.pathname;
 
@@ -57,7 +58,11 @@ export default function ProfileSidebar({ profile: propProfile, god = 'Lord Ayyap
 
   const menuItems = [
     { id: 'edit-profile', label: t('menuEditProfile', 'Edit Profile'), icon: 'UserRoundPen', link: '/edit-profile' },
+    { id: 'account-security', label: t('menuAccountSecurity', 'Account Security'), icon: 'ShieldCheck', link: '/account-security' },
     { id: 'bookmarks', label: t('menuBookmarks', 'Bookmarks'), icon: 'Bookmark', link: '/bookmarks', badge: favCount > 0 ? favCount : null },
+    { id: 'my-bookings', label: getM4M6Text(currentLanguage, 'navPoojaBookings'), icon: 'CalendarCheck', link: '/my-bookings' },
+    { id: 'my-activities', label: getM4M6Text(currentLanguage, 'navMyOperations'), icon: 'QrCode', link: '/my-activities' },
+    { id: 'kyc', label: getM4M6Text(currentLanguage, 'navKycVerification'), icon: 'BadgeCheck', link: '/kyc' },
     ...(isDharmaKartha ? [
       { id: 'temples', label: t('menuManageTemples', 'Manage Your Temples'), icon: 'LayoutDashboard', link: '/dharma-kartha/dashboard' },
       { id: 'add-mandir', label: t('menuAddMandir', 'Add New Mandir'), icon: 'Landmark', link: '/dharma-kartha/temples/new' },

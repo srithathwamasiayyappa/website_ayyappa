@@ -1,3 +1,4 @@
+import { websiteAuthorizedFetch } from './apiClient';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as L from 'lucide-react';
@@ -48,7 +49,6 @@ export default function NotificationsPage({ notify, onUnreadChange }) {
       setAuthRequired(false);
       const res = await fetch(`${API_BASE_URL}/notifications?role=CUSTOMER&lang=${currentLanguage}`, {
         headers: {
-          'x-user-id': String(activeUserId),
         },
       });
 

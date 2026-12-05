@@ -7,6 +7,7 @@
  * 4. Backend verification against NestJS / MariaDB via POST /api/v1/auth/firebase-phone
  */
 import { API_BASE_URL } from './apiConfig.js';
+import { saveWebsiteSession } from './apiClient.js';
 
 class FirebaseWebAuthClass {
   constructor() {
@@ -153,6 +154,7 @@ class FirebaseWebAuthClass {
         throw new Error(backendData.message || 'Backend verification failed');
       }
 
+      saveWebsiteSession(backendData);
       this.confirmationResult = null;
       return {
         success: true,

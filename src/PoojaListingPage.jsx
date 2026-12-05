@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as L from 'lucide-react';
 import { useLanguage } from './LanguageContext';
+import { API_BASE_URL } from './apiConfig';
 import { SUBCATEGORY_TYPES } from './subcategoryTypesData';
 import DevotionalAppDownloadModal from './DevotionalAppDownloadModal';
 import './poojaListing.css';
@@ -736,10 +737,53 @@ export default function PoojaListingPage({ category: categoryProp }) {
   const [filter, setFilter] = useState('All');
   const [sort, setSort] = useState('Popular');
   const [activeModalItem, setActiveModalItem] = useState(null);
+  const [serviceDeities, setServiceDeities] = useState([]);
+  const [deitiesLoaded, setDeitiesLoaded] = useState(false);
 
-  // Filtering & Sorting (STRICTLY FILTERED BASED ON SELECTED GOD)
+  // Fetch deities assigned to this devotional service strictly from DB (no static fallback)
+  useEffect(() => {
+    let isMounted = true;
+    setDeitiesLoaded(false);
+    fetch(`${API_BASE_URL}/master/deities?service=${encodeURIComponent(activeCategory)}&lang=${encodeURIComponent(currentLanguage || 'en')}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!isMounted) return;
+        const rows = Array.isArray(json?.data) ? json.data : [];
+        setServiceDeities(rows);
+        setDeitiesLoaded(true);
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        setServiceDeities([]);
+        setDeitiesLoaded(true);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [activeCategory, currentLanguage]);
+
+  const allowedDeityKeys = useMemo(() => {
+    const keys = new Set();
+    for (const d of serviceDeities) {
+      const id = String(d?.id || '').toLowerCase().trim();
+      const slug = String(d?.slug || '').toLowerCase().trim();
+      if (id) keys.add(id);
+      if (slug) keys.add(slug);
+    }
+    return keys;
+  }, [serviceDeities]);
+
+  // Filtering & Sorting (STRICTLY FILTERED BASED ON ADMIN-ASSIGNED DEITIES & SELECTED GOD)
   const filteredList = useMemo(() => {
     let list = config.items.filter((item) => {
+      // 0. ADMIN-ASSIGNED SERVICE DEITY FILTER: Only show items for deities assigned to this devotional service in DB
+      if (deitiesLoaded) {
+        const itemDeity = String(item.deityId || '').toLowerCase().trim();
+        if (itemDeity !== 'all' && !allowedDeityKeys.has(itemDeity)) {
+          return false;
+        }
+      }
+
       // 1. GOD / DEITY FILTER: If a specific God is selected, show only that God's subcategories
       if (selectedGod !== 'all' && item.deityId !== selectedGod && item.deityId !== 'all') {
         return false;
@@ -775,9 +819,9 @@ export default function PoojaListingPage({ category: categoryProp }) {
     }
 
     return list;
-  }, [config.items, selectedGod, search, filter, sort]);
+  }, [config.items, deitiesLoaded, allowedDeityKeys, selectedGod, search, filter, sort]);
 
-  const currentGodObj = DEITIES.find((d) => d.id === selectedGod);
+  const currentGodObj = serviceDeities.find((d) => d.id === selectedGod || d.slug === selectedGod);
 
   return (
     <main className="sa-pooja-page">
@@ -877,6 +921,33 @@ export default function PoojaListingPage({ category: categoryProp }) {
                 />
               </div>
             </div>
+
+            {/* Assigned Deities Filter Strip (Fetched dynamically from DB for this Devotional Service) */}
+            {deitiesLoaded && (
+              <div className="sa-pooja-filters-row" role="tablist" aria-label="Assigned Deities">
+                <button
+                  type="button"
+                  className={`sa-pooja-filter-chip ${selectedGod === 'all' ? 'active' : ''}`}
+                  onClick={() => handleSelectGod('all')}
+                >
+                  <Icon name="Sparkles" size={15} />
+                  <span>All Deities ({serviceDeities.length})</span>
+                </button>
+                {serviceDeities.map((d) => {
+                  const dKey = d.slug || d.id;
+                  return (
+                    <button
+                      key={dKey}
+                      type="button"
+                      className={`sa-pooja-filter-chip ${selectedGod === dKey ? 'active' : ''}`}
+                      onClick={() => handleSelectGod(dKey)}
+                    >
+                      <span>{d.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {/* Filter Chips */}
             <div className="sa-pooja-filters-row" role="tablist">

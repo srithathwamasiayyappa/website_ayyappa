@@ -4,6 +4,7 @@ import * as L from 'lucide-react';
 import { API_BASE_URL } from './apiConfig';
 import { services } from './data';
 import { useLanguage } from './LanguageContext';
+import { dedupeServices } from './utils/dedupeServices';
 import './categories.css';
 import './devotionalCleanList.css';
 
@@ -140,7 +141,7 @@ export default function CategoriesPage() {
           const result = await res.json();
           if (isMounted) {
             if (result && Array.isArray(result.data)) {
-              setServicesList(result.data);
+              setServicesList(dedupeServices(result.data));
             } else {
               setServicesList([]);
             }

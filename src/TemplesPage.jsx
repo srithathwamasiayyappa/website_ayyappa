@@ -27,11 +27,58 @@ export default function TemplesPage() {
   const [search, setSearch] = useState('');
   const [stateFilter, setStateFilter] = useState('All');
   const [typeFilter, setTypeFilter] = useState('All');
+  const [nearbyCoords, setNearbyCoords] = useState(null);
+  const [radiusKm, setRadiusKm] = useState(25);
+  const [geoNotice, setGeoNotice] = useState('');
   const [templeTypes, setTempleTypes] = useState([
     { id: 'MAIN_TEMPLE', name: 'Main Temple' },
     { id: 'SUB_TEMPLE', name: 'Sub Temple' },
     { id: 'MULTI_TEMPLE', name: 'Multi Temple (Trust / Complex)' },
   ]);
+
+  const handleUseBrowserLocation = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGeoNotice('Browser geolocation is unavailable. Use search or state filter.');
+      return;
+    }
+    setGeoNotice('Requesting location...');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGeoNotice('');
+        setNearbyCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      },
+      () => {
+        setGeoNotice('Location access denied. Please use search or state filter.');
+      },
+      { enableHighAccuracy: false, timeout: 8000 },
+    );
+  };
+
+  useEffect(() => {
+    if (!nearbyCoords) return;
+    const qs = new URLSearchParams({
+      latitude: String(nearbyCoords.lat),
+      longitude: String(nearbyCoords.lng),
+      radiusKm: String(radiusKm),
+      sort: 'nearest',
+      limit: '50',
+    });
+    if (search.trim()) qs.set('q', search.trim());
+    fetch(`${API_BASE_URL}/temples/nearby?${qs.toString()}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && Array.isArray(data.data)) {
+          setTemplesList(
+            data.data.map((t) => ({
+              ...t,
+              deity: t.primaryDeity,
+              special: t.distanceKm !== null ? `${t.distanceKm} km away (straight-line)` : '',
+            })),
+          );
+        }
+      })
+      .catch(() => {});
+  }, [nearbyCoords, radiusKm, search]);
 
   // Dynamically fetch temple types from database via API
   useEffect(() => {
@@ -148,6 +195,36 @@ export default function TemplesPage() {
 
         {/* Search Field & State Filter Toolbar */}
         <div className="sa-temples-toolbar-wrapper">
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
+            <button type="button" className="btn gold" onClick={handleUseBrowserLocation}>
+              <Icon name="Navigation" size={15} /> {nearbyCoords ? 'Refresh Nearby GPS' : 'Use Current Location'}
+            </button>
+            {nearbyCoords && (
+              <>
+                {[5, 10, 25, 50, 100].map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    className={radiusKm === r ? 'btn gold' : 'btn'}
+                    onClick={() => setRadiusKm(r)}
+                  >
+                    {r} km
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setNearbyCoords(null);
+                    setTemplesList(initialTemples);
+                  }}
+                >
+                  All Temples
+                </button>
+              </>
+            )}
+            {geoNotice && <span style={{ fontSize: 13, color: '#7A2E1D' }}>{geoNotice}</span>}
+          </div>
           <div className="sa-temples-toolbar">
             {/* Search Input */}
             <div className="sa-temples-search-box">

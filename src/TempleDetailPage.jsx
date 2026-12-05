@@ -24,6 +24,31 @@ export default function TempleDetailPage({ notify, favorites = [], toggleFav }) 
   const [dbTimings, setDbTimings] = useState([]);
   const [dbGallery, setDbGallery] = useState([]);
   const [dbFestivals, setDbFestivals] = useState([]);
+  const [m3Profile, setM3Profile] = useState({
+    announcements: [],
+    faqs: [],
+    facilities: [],
+    visitorInfo: {},
+    specialHours: [],
+  });
+  const [openFaqId, setOpenFaqId] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/dharma-kartha/public/temples/${encodeURIComponent(templeName)}/full-profile`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && data.temple) {
+          setM3Profile({
+            announcements: data.temple.announcements || [],
+            faqs: data.temple.faqs || [],
+            facilities: data.temple.facilities || [],
+            visitorInfo: data.temple.visitorInfo || {},
+            specialHours: data.temple.specialHours || [],
+          });
+        }
+      })
+      .catch(() => {});
+  }, [templeName]);
 
   // Fetch verified dynamic database record for this temple
   useEffect(() => {
@@ -755,6 +780,18 @@ export default function TempleDetailPage({ notify, favorites = [], toggleFav }) 
             >
               <Icon name="Globe" size={16} /> Official Website
             </a>
+            <Link
+              to={`/pooja-booking?templeId=${encodeURIComponent(templeData.id || 1)}`}
+              className="sa-side-btn website"
+            >
+              <Icon name="Sparkles" size={16} /> View &amp; Book Poojas
+            </Link>
+            <Link
+              to={`/temple-products?templeId=${encodeURIComponent(templeData.id || 1)}`}
+              className="sa-side-btn website"
+            >
+              <Icon name="ShoppingBag" size={16} /> Products &amp; Prasadam
+            </Link>
           </div>
         </aside>
       </div>
@@ -817,6 +854,59 @@ export default function TempleDetailPage({ notify, favorites = [], toggleFav }) 
           })}
         </div>
       </section>
+
+      {/* M3 Dynamic Announcements, Facilities, Visitor Info & FAQs */}
+      {(m3Profile.announcements.length > 0 ||
+        m3Profile.facilities.length > 0 ||
+        m3Profile.faqs.length > 0 ||
+        m3Profile.specialHours.length > 0) && (
+        <section style={{ maxWidth: 1120, margin: '24px auto', padding: '0 20px' }}>
+          {m3Profile.specialHours.length > 0 && (
+            <div style={{ marginBottom: 20 }}>
+              <h3>Special Opening Hours</h3>
+              {m3Profile.specialHours.map((sh) => (
+                <p key={sh.id}><strong>{sh.title}:</strong> {sh.timeWindow}</p>
+              ))}
+            </div>
+          )}
+          {m3Profile.announcements.length > 0 && (
+            <div style={{ marginBottom: 20 }}>
+              <h3>Temple Announcements</h3>
+              {m3Profile.announcements.map((a) => (
+                <div key={a.id} style={{ padding: 12, borderRadius: 8, background: '#FFFDF8', border: '1px solid #E5DEC9', marginBottom: 8 }}>
+                  <strong>{a.title}</strong>
+                  <p style={{ margin: '4px 0 0' }}>{a.content}</p>
+                </div>
+              ))}
+            </div>
+          )}
+          {m3Profile.facilities.length > 0 && (
+            <div style={{ marginBottom: 20 }}>
+              <h3>Facilities &amp; Visitor Information</h3>
+              <p>{m3Profile.facilities.join(' • ')}</p>
+              {m3Profile.visitorInfo?.dressCode && <p><strong>Dress Code:</strong> {m3Profile.visitorInfo.dressCode}</p>}
+              {m3Profile.visitorInfo?.bestTimeToVisit && <p><strong>Best Time to Visit:</strong> {m3Profile.visitorInfo.bestTimeToVisit}</p>}
+            </div>
+          )}
+          {m3Profile.faqs.length > 0 && (
+            <div style={{ marginBottom: 20 }}>
+              <h3>Frequently Asked Questions</h3>
+              {m3Profile.faqs.map((f) => (
+                <div key={f.id} style={{ borderBottom: '1px solid #E5DEC9', padding: '8px 0' }}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqId(openFaqId === f.id ? null : f.id)}
+                    style={{ background: 'none', border: 'none', fontWeight: 700, cursor: 'pointer', textAlign: 'left', width: '100%' }}
+                  >
+                    {openFaqId === f.id ? '▾ ' : '▸ '}{f.question}
+                  </button>
+                  {openFaqId === f.id && <p style={{ marginTop: 6 }}>{f.answer}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </section>
   );
 }

@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { FirebaseWebAuth } from './firebaseWebAuth';
 import { API_BASE_URL } from './apiConfig';
+import { saveWebsiteSession } from './apiClient';
 import { useLanguage } from './LanguageContext';
+import { getAuthText } from './authTranslations';
 import './authPage.css';
 
 export default function AuthPage({
@@ -13,7 +15,8 @@ export default function AuthPage({
   setPhone,
   notify
 }) {
-  const { t } = useLanguage();
+  const { t, currentLanguage } = useLanguage();
+  const at = (key) => getAuthText(currentLanguage, key);
   const navigate = useNavigate();
   const location = useLocation();
   const [isRegister, setIsRegister] = useState(initialMode === 'register');
@@ -42,6 +45,62 @@ export default function AuthPage({
   };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loginWithPwMode, setLoginWithPwMode] = useState(false);
+  const [pwChannel, setPwChannel] = useState('MOBILE');
+  const [pwIdentifier, setPwIdentifier] = useState('');
+  const [pwValue, setPwValue] = useState('');
+  const [showPw, setShowPw] = useState(false);
+
+  const handlePasswordLogin = async (e) => {
+    e.preventDefault();
+    const identifier = (pwIdentifier || (pwChannel === 'MOBILE' ? phone : '') || '').trim();
+    if (!identifier) {
+      return notify(
+        pwChannel === 'EMAIL' ? 'Please enter your verified email address' : 'Please enter your mobile number',
+        'error',
+      );
+    }
+    if (!pwValue) {
+      return notify('Please enter your password', 'error');
+    }
+    setIsSubmitting(true);
+    try {
+      const useEmailEndpoint = pwChannel === 'EMAIL' || identifier.includes('@');
+      const endpoint = useEmailEndpoint ? '/auth/login-email-password' : '/auth/login-password';
+      const payload = useEmailEndpoint
+        ? { email: identifier.toLowerCase(), password: pwValue, role: selectedRole }
+        : { identifier, password: pwValue, role: selectedRole };
+
+      const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return notify(json?.message || 'Invalid credentials', 'error');
+      }
+      saveWebsiteSession(json);
+      if (json.user) {
+        setProfile({
+          ...profile,
+          ...json.user,
+          name: json.user.fullName || profile?.name || 'Ayyappa Devotee',
+          role: json.activeRole || json.user.role || selectedRole,
+        });
+      }
+      notify('Welcome back to Saranam Ayyappa!', 'success');
+      if (json.accountCompletion?.needsCompletion) {
+        navigate('/complete-account');
+      } else {
+        navigate('/home');
+      }
+    } catch {
+      notify('Network error signing in with password.', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -111,7 +170,7 @@ export default function AuthPage({
 
       if (checkData.isSuspended) {
         setIsSubmitting(false);
-        return notify(checkData.message || 'Your devotee account is currently suspended. Please contact temple administration.', 'error');
+        return notify(checkData.message, 'error');
       }
 
       // Case 2: Devotee tries to LOGIN, but mobile is NOT registered in database
@@ -186,7 +245,8 @@ export default function AuthPage({
         });
 
         const data = await res.json();
-        if (res.ok && (data.token || data.user)) {
+        if (res.ok && (data.accessToken || data.token || data.user)) {
+          saveWebsiteSession(data);
           setProfile(prev => ({
             ...prev,
             name: data.user?.fullName || user.displayName || prev.name,
@@ -194,7 +254,11 @@ export default function AuthPage({
             mobile: data.user?.phoneNumber || prev.mobile,
           }));
           notify(data.message || 'Successfully signed in with Google!');
-          navigate('/choose-language');
+          if (data.accountCompletion?.needsCompletion) {
+            navigate('/complete-account');
+          } else {
+            navigate('/choose-language');
+          }
         } else {
           notify(data.message || 'Google authentication failed on server');
         }
@@ -234,7 +298,8 @@ export default function AuthPage({
         });
 
         const data = await res.json();
-        if (res.ok && (data.token || data.user)) {
+        if (res.ok && (data.accessToken || data.token || data.user)) {
+          saveWebsiteSession(data);
           setProfile(prev => ({
             ...prev,
             name: data.user?.fullName || user.displayName || prev.name,
@@ -259,6 +324,7 @@ export default function AuthPage({
           });
           const data = await res.json();
           if (res.ok) {
+            saveWebsiteSession(data);
             setProfile(prev => ({
               ...prev,
               name: data.user?.fullName || prev.name,
@@ -497,6 +563,93 @@ export default function AuthPage({
               {isSubmitting ? 'Sending ...' : isRegister ? 'Send Verification OTP' : 'Send Login OTP'} &rarr;
             </button>
           </form>
+
+          {!isRegister && (
+            <div style={{ marginTop: 12 }}>
+              {loginWithPwMode ? (
+                <form className="sa-auth-form" onSubmit={handlePasswordLogin} style={{ marginTop: 8 }}>
+                  <div className="sa-auth-tabs" style={{ marginBottom: 10 }}>
+                    <button
+                      type="button"
+                      className={`sa-auth-tab-btn ${pwChannel === 'MOBILE' ? 'active' : ''}`}
+                      onClick={() => setPwChannel('MOBILE')}
+                    >
+                      {at('mobileTab')}
+                    </button>
+                    <button
+                      type="button"
+                      className={`sa-auth-tab-btn ${pwChannel === 'EMAIL' ? 'active' : ''}`}
+                      onClick={() => setPwChannel('EMAIL')}
+                    >
+                      {at('emailTab')}
+                    </button>
+                  </div>
+                  <div className="sa-auth-field">
+                    <label>{pwChannel === 'EMAIL' ? at('emailTab') : at('mobileTab')}</label>
+                    <input
+                      type={pwChannel === 'EMAIL' ? 'email' : 'tel'}
+                      className="sa-auth-input"
+                      autoComplete={pwChannel === 'EMAIL' ? 'email' : 'tel'}
+                      placeholder={pwChannel === 'EMAIL' ? 'devotee@example.com' : '+91 9876543210'}
+                      value={pwIdentifier}
+                      onChange={(e) => setPwIdentifier(e.target.value)}
+                    />
+                  </div>
+                  <div className="sa-auth-field">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <label>{at('passwordMode')}</label>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/forgot-password')}
+                        style={{ background: 'transparent', border: 'none', color: '#8A5D18', fontWeight: 700, fontSize: 12.5, cursor: 'pointer' }}
+                      >
+                        {at('forgotPassword')}
+                      </button>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <input
+                        type={showPw ? 'text' : 'password'}
+                        className="sa-auth-input"
+                        autoComplete="current-password"
+                        placeholder="Enter your password"
+                        value={pwValue}
+                        onChange={(e) => setPwValue(e.target.value)}
+                        style={{ flex: 1 }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPw((v) => !v)}
+                        style={{ padding: '0 12px', borderRadius: 8, border: '1px solid #d4ae60', background: '#fbf5e6', color: '#173D32', fontWeight: 700 }}
+                      >
+                        {showPw ? 'Hide' : 'Show'}
+                      </button>
+                    </div>
+                  </div>
+                  <button type="submit" className="sa-auth-submit-btn" disabled={isSubmitting}>
+                    {isSubmitting ? 'Signing In...' : at('secureLogin')} &rarr;
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLoginWithPwMode(false)}
+                    style={{ marginTop: 8, background: 'transparent', border: 'none', color: '#173D32', fontWeight: 700, cursor: 'pointer', width: '100%' }}
+                  >
+                    Use {at('otpMode')} Instead
+                  </button>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPwIdentifier(phone || '');
+                    setLoginWithPwMode(true);
+                  }}
+                  style={{ background: 'transparent', border: 'none', color: '#173D32', fontWeight: 700, cursor: 'pointer', width: '100%', padding: '6px 0' }}
+                >
+                  Login with Mobile / Email &amp; Password
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Social Sign-in (Side by Side) */}
           <div className="sa-auth-divider">

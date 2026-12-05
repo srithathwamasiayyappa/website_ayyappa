@@ -1,3 +1,4 @@
+import { websiteAuthorizedFetch } from './apiClient';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import * as L from 'lucide-react';
@@ -101,6 +102,11 @@ export default function DharmaKarthaDashboard({ notify, profile: initialProfile 
     { id: 'my-temples', label: 'My Temples', icon: 'Landmark', link: '/dharma-kartha/temples', active: true },
     { id: 'add-temple', label: 'Add New Temple', icon: 'PlusCircle', link: '/dharma-kartha/temples/new' },
     { id: 'events', label: 'Manage Events', icon: 'CalendarDays', link: '/dharma-kartha/events' },
+    { id: 'pooja-services', label: 'Pooja Services', icon: 'Sparkles', link: '/dharma-kartha/pooja-services' },
+    { id: 'bookings', label: 'Pooja Bookings', icon: 'CalendarCheck', link: '/dharma-kartha/bookings' },
+    { id: 'payment-accounts', label: 'Payment Accounts', icon: 'Landmark', link: '/dharma-kartha/payment-accounts' },
+    { id: 'payment-verifications', label: 'Payment Verifications', icon: 'ShieldCheck', link: '/dharma-kartha/payment-verifications' },
+    { id: 'operations', label: 'Products, QR & Reports', icon: 'Package', link: '/dharma-kartha/operations' },
     { id: 'festivals', label: 'Festivals', icon: 'Flame', link: '/dharma-kartha/festivals' },
     { id: 'gallery', label: 'Gallery', icon: 'Image', link: '/dharma-kartha/gallery' },
     { id: 'terms', label: 'Terms & Conditions', icon: 'FileText', link: '/terms' },

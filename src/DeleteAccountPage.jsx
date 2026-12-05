@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as L from 'lucide-react';
 import { API_BASE_URL } from './apiConfig';
+import { websiteAuthorizedFetch, clearWebsiteSession } from './apiClient';
 
 const Icon = ({ name = 'Sparkles', size = 20, ...props }) => {
   const Component = L[name] || L.Sparkles;
@@ -101,11 +102,10 @@ export default function DeleteAccountPage({ profile, notify, onDeleted }) {
       setDeleting(true);
       setErrorMsg('');
 
-      const res = await fetch(`${API_BASE_URL}/auth/delete-account`, {
+      const res = await websiteAuthorizedFetch(`${API_BASE_URL}/auth/delete-account`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userId: profile?.id,
           phoneNumber: cleanPhone,
           otp: otp.trim(),
           reason: finalReason || 'Account deletion requested by user with OTP',
@@ -116,6 +116,7 @@ export default function DeleteAccountPage({ profile, notify, onDeleted }) {
 
       if (res.ok && data.success) {
         // Clear all persistent user storage
+        clearWebsiteSession();
         localStorage.removeItem('sa-logged');
         localStorage.removeItem('sa-profile');
         localStorage.removeItem('sa-token');
